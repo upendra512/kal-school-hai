@@ -9,3 +9,9 @@ The browser keeps role, language, sequence, a random session ID, question number
 Run `python tools/study.py /private/folder/ksh-study-*.json` from a shell that expands wildcards. Reject incomplete and duplicate session IDs. Check each participant contributed only once. The tool cannot identify repeat participants with fresh IDs.
 
 Report participant counts and decision counts separately. Compare median response time, mistakes including unsure answers, false holiday claims and uncertainty by condition. A "not confirmed" answer means that this document alone grants no holiday for the class and date. It says nothing about whether school opened. Report small sample limitations, language and recruitment bias. Do not generalize to emergency decisions or claim real-world time savings.
+
+## Separate engineering benchmark
+
+On a fresh in-memory DynamoDB Local instance, start the loopback demo with DDB_LOCAL set as in the README. Run `python tools/benchmark.py` in another shell. Five warmups precede 200 two-child requests from four workers. Each response is checked for the expected Class 6 holiday and Class 10 choice before counting it.
+
+One development run returned 200 correct pairs, median 6.73 ms and p95 10.96 ms (maximum 14.96 ms). These are warm loopback HTTP timings for one archived order. They exclude mobile network latency, Lambda cold starts and user reading time. They cannot establish deployed performance or human impact.
