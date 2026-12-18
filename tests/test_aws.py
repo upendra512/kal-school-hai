@@ -166,3 +166,46 @@ def test_source_digest_change_invalidates_old_schedule(monkeypatch, tmp_path):
     body = json.loads(result["body"])
     assert body["notice"]["invalidated"] and body["notice"]["mode"] == "pending"
     assert body["info"]["code"] == "choice"
+
+
+def test_public_paths_do_not_reach_telemetry(monkeypatch):
+    from unittest.mock import Mock
+
+    log = Mock()
+    monkeypatch.setattr(app, "LOG", log)
+    result = app.handler(
+        {
+            "requestContext": {"http": {"method": "GET"}},
+            "rawPath": "/private/anything",
+            "body": "sensitive",
+        },
+        None,
+    )
+    assert result["statusCode"] == 404
+    assert log.info.call_args.kwargs["extra"]["route"] == "web"
+    assert "private" not in str(log.mock_calls) and "sensitive" not in str(
+        log.mock_calls
+    )
+
+
+def test_stale_audio_fails_before_synthesis(monkeypatch):
+    from unittest.mock import Mock
+
+    from test_household import BODY
+
+    db = Mock()
+    db.read.return_value = {"version": 2, "mode": "online", "history": []}
+    monkeypatch.setattr(app, "database", lambda: db)
+    monkeypatch.setenv("POLLY", "true")
+    speak = Mock()
+    monkeypatch.setattr(app, "speech", speak)
+    result = app.handler(
+        {
+            "requestContext": {"http": {"method": "POST"}},
+            "rawPath": "/api/voice",
+            "body": json.dumps({**BODY, "grade": 10, "version": 1}),
+        },
+        None,
+    )
+    assert result["statusCode"] == 409
+    speak.assert_not_called()

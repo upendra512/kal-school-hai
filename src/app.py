@@ -2,11 +2,12 @@
 
 import base64
 import hashlib
-import re
 import json
 import os
+import re
 from datetime import UTC, datetime
 from functools import lru_cache
+from time import perf_counter
 
 from aws_lambda_powertools import Logger
 
@@ -272,5 +273,32 @@ def guarded(event, local=False):
         )
 
 
+ROUTES = frozenset(
+    {
+        "/api/boot",
+        "/api/directory",
+        "/api/check",
+        "/api/parse",
+        "/api/household",
+        "/api/family",
+        "/api/voice",
+        "/api/review",
+        "/api/extract",
+    }
+)
+
+
 def handler(event, context):
-    return guarded(event)
+    start = perf_counter()
+    response = guarded(event)
+    path = event.get("rawPath")
+    # Never log a raw, user-controlled URL, request body, token or query string.
+    LOG.info(
+        "request",
+        extra={
+            "route": path if isinstance(path, str) and path in ROUTES else "web",
+            "http_status": response["statusCode"],
+            "elapsed_ms": round((perf_counter() - start) * 1000, 2),
+        },
+    )
+    return response

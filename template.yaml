@@ -34,6 +34,19 @@ Resources:
             Prefix: snapshots/
             ExpirationInDays: 30
             NoncurrentVersionExpiration: {NoncurrentDays: 7}
+  ArchivePolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Archive
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt Archive.Arn, !Sub '${Archive.Arn}/*']
+            Condition: {Bool: {'aws:SecureTransport': 'false'}}
   Notices:
     Type: AWS::DynamoDB::Table
     Properties:
@@ -62,6 +75,9 @@ Resources:
     Properties:
       StageName: '$default'
       DefaultRouteSettings: {ThrottlingBurstLimit: 12, ThrottlingRateLimit: 5}
+      RouteSettings:
+        'POST /api/extract': {ThrottlingBurstLimit: 2, ThrottlingRateLimit: 1}
+        'POST /api/voice': {ThrottlingBurstLimit: 3, ThrottlingRateLimit: 1}
       Auth:
         Authorizers:
           StaffJwt:
@@ -138,6 +154,16 @@ Resources:
     Properties:
       LogGroupName: !Sub '/aws/lambda/${Service}'
       RetentionInDays: 7
+  RequestReport:
+    Type: AWS::Logs::QueryDefinition
+    Properties:
+      Name: !Sub '${AWS::StackName}/Request outcomes'
+      LogGroupNames: [!Ref Logs]
+      QueryString: |
+        fields route, http_status, elapsed_ms
+        | filter message = "request"
+        | stats count(*) as requests, pct(elapsed_ms, 95) as p95_ms by route, http_status
+        | sort requests desc
 Outputs:
   URL:
     Value: !Sub 'https://${Http}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'
