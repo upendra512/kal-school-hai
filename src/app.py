@@ -206,8 +206,20 @@ def dispatch(event, local=False):
             None if local else os.environ["BUCKET"],
             "local" if local else claims.get("sub", ""),
         )
-    if path in ("/api/family", "/api/voice"):
+    if path in ("/api/family", "/api/voice", "/api/household"):
         require(data.get("school") in ("regular", "council"))
+        if path == "/api/household":
+            grades = data.get("grades")
+            require(
+                type(grades) is list
+                and 1 <= len(grades) <= 2
+                and all(type(g) is int and 1 <= g <= 12 for g in grades)
+            )
+            if data.get("sha256") != doc["sha256"]:
+                return answer(
+                    409,
+                    {"error": "Source changed. Refresh to view the revised document."},
+                )
         notice = database().read(doc["id"] + "/" + data["school"])
         if notice.get("sha256", doc["sha256"]) != doc["sha256"]:
             notice = {
@@ -216,6 +228,12 @@ def dispatch(event, local=False):
                 "history": [],
                 "invalidated": True,
             }
+        if path == "/api/household":
+            children = [
+                family(doc, data.get("day"), g, data["school"], notice["mode"])
+                for g in grades
+            ]
+            return answer(200, {"notice": public_notice(notice), "children": children})
         info = family(
             doc, data.get("day"), data.get("grade"), data.get("school"), notice["mode"]
         )

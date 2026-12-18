@@ -313,15 +313,16 @@ async function family(poll = false) {
     lastSeen = "";
   }
   try {
-    const answers = await Promise.all(queries.map((q) => api("family", q)));
+    const { notice, children } = await api("household", {
+      ...queries[0],
+      grades: queries.map((q) => q.grade),
+      sha256: doc.sha256,
+    });
     if (seq !== familySeq || screen !== "family") return;
-    const notice = answers[0].notice;
-    if (notice.version !== answers[1].notice.version)
-      throw Error("The notice changed. Rechecking…");
     const stamp = doc.id + "-" + notice.version;
     if (poll && stamp === lastSeen) return;
     $("cards").replaceChildren();
-    answers.forEach(({ info }, i) => {
+    children.forEach((info, i) => {
       const box = node("article", "");
       box.className = "child";
       const heading = node(

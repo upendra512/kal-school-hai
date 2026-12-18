@@ -124,6 +124,9 @@ Resources:
         Check:
           Type: HttpApi
           Properties: {ApiId: !Ref Http, Path: /api/check, Method: POST}
+        Household:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/household, Method: POST}
         Family:
           Type: HttpApi
           Properties: {ApiId: !Ref Http, Path: /api/family, Method: POST}
