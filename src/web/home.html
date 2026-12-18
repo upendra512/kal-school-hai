@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#253e91" />
+    <title>Kal School Hai? · Family desk</title>
+    <link rel="stylesheet" href="/home.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong
+          ><svg viewBox="0 0 48 48" width="39" aria-hidden="true">
+            <rect width="48" height="48" rx="14" fill="#243f91" />
+            <path
+              fill="#ffcb59"
+              d="M12 29h24l-4-5v-5a8 8 0 0 0-16 0v5zm8 3a4 4 0 0 0 8 0"
+            />
+            <path
+              stroke="white"
+              stroke-linecap="round"
+              stroke-width="2.5"
+              d="M11 13l-3-3m29 3 3-3M9 19H5m34 0h4"
+            /></svg
+          >Kal School Hai?</strong
+        >
+        <a id="staff" href="/staff" data-hi="स्कूल डेस्क ↗">School desk ↗</a>
+        <button id="lang" lang="hi">हिन्दी</button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <span class="eyebrow" data-hi="अभ्यास • आज की सूचना नहीं"
+            >ARCHIVE DEMO • NOT A LIVE ALERT</span
+          >
+          <h1 data-hi="एक सूचना, दो बच्चे।">One notice, two children.</h1>
+          <p data-hi="तारीख और कक्षा चुनें। देखें कि आदेश में किसे छुट्टी मिली।">
+            Pick a date and classes to see who gets a holiday.
+          </p>
+        </div>
+        <svg viewBox="0 0 390 180" aria-hidden="true" class="scene">
+          <circle cx="281" cy="86" r="65" fill="#ffcd5c" />
+          <path
+            d="M81 65h91a14 14 0 0 0-18-12 25 25 0 0 0-46-3 22 22 0 0 0-27 15M292 74h80a19 19 0 0 0-25-14 20 20 0 0 0-37 1 17 17 0 0 0-18 13"
+            fill="white"
+          />
+          <path d="M0 181Q42 106 157 137T390 95V181" fill="#93bdc7" />
+          <path d="M60 180Q232 106 390 141V180" fill="#658eab" />
+          <g id="tree">
+            <path d="M92 165V90" stroke="#344a6a" stroke-width="6" />
+            <path d="M92 59L67 109h12l-19 32h64l-19-32h12" fill="#206a6a" />
+            <path d="M92 59L67 109h12l-19 32h32" fill="#368e82" />
+            <path d="M92 59L79 85l13-5 12 5" fill="white" />
+          </g>
+          <use href="#tree" transform="translate(258,-3)" />
+          <use href="#tree" transform="translate(-20,57) scale(.7)" />
+          <path fill="#ffebbc" d="M126 102h174v65H126z" />
+          <path d="M118 110l14-25h161l15 25" fill="#cf6944" />
+          <g id="pane" fill="#345273">
+            <path
+              d="M135 118h12v16h-12zm20 0h12v16h-12zm-20 23h12v14h-12zm20 0h12v14h-12z"
+            />
+          </g>
+          <use href="#pane" x="123" />
+          <path stroke="#374869" stroke-width="3" d="M213 64V20" />
+          <path fill="#e77442" d="M214 20l35 9-35 10" />
+          <path fill="#ffbd64" d="M178 167V85l35-31 35 31v82" />
+          <path
+            fill="none"
+            stroke="#253f72"
+            stroke-width="8"
+            stroke-linejoin="round"
+            d="M168 92l45-39 45 39"
+          />
+          <circle
+            cx="213"
+            cy="91"
+            r="15"
+            stroke="#bc552c"
+            stroke-width="4"
+            fill="#fff"
+          />
+          <path
+            d="M213 81v10l7 4"
+            fill="none"
+            stroke="#243f69"
+            stroke-width="2.5"
+          />
+          <path d="M198 167v-32a15 15 0 0 1 30 0v32" fill="#244373" />
+          <path d="M36 180q56-32 170-16t184-15v31" fill="#fcfdff" />
+          <path d="M128 180q89-38 216-4l22 4" fill="#d4e6f8" />
+        </svg>
+      </section>
+      <section id="controls" hidden>
+        <div class="fields">
+          <label
+            ><span data-hi="आदेश या कैलेंडर">Order or calendar</span
+            ><select id="source"></select
+          ></label>
+          <label
+            ><span data-hi="तारीख">Date</span
+            ><input id="day" type="date" required
+          /></label>
+          <label
+            ><span data-hi="पहला बच्चा">First child</span
+            ><select id="a"></select
+          ></label>
+          <label
+            ><span data-hi="दूसरा बच्चा">Second child</span
+            ><select id="b"></select
+          ></label>
+        </div>
+        <div class="row">
+          <div id="shortcuts"></div>
+          <label id="councilRow"
+            ><input type="checkbox" id="council" /><span
+              data-hi="परिषदीय विद्यालय"
+              >Council school</span
+            ></label
+          >
+        </div>
+      </section>
+      <div id="status" role="status">Loading the archive…</div>
+      <div id="answers" aria-live="polite"></div>
+      <div id="actions" hidden>
+        <div>
+          <strong data-hi="बस आएगी?">Will the bus run?</strong>
+          <span data-hi="इसमें बस की जानकारी नहीं है। स्कूल से पूछें।"
+            >No bus information here. Check with the school.</span
+          >
+        </div>
+        <button id="copy" data-hi="सार कॉपी करें">Copy summary</button>
+      </div>
+      <div id="feedback" role="status"></div>
+      <details id="proof" hidden>
+        <summary data-hi="मूल दस्तावेज़ और प्रमाण">Source and evidence</summary>
+        <div id="citation"></div>
+      </details>
+      <footer>
+        <span data-hi="आज की जानकारी के लिए अपने स्कूल से संपर्क करें।"
+          >For current advice, contact your school.</span
+        >
+      </footer>
+    </main>
+    <script src="/home.js"></script>
+  </body>
+</html>

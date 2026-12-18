@@ -29,7 +29,10 @@ from storage import connect
 LOG = Logger(service="kal-school-hai")
 database = lru_cache(maxsize=1)(connect)
 STATIC = {
-    "/": ("index.html", "text/html"),
+    "/": ("home.html", "text/html"),
+    "/home.js": ("home.js", "text/javascript"),
+    "/home.css": ("home.css", "text/css"),
+    "/staff": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
@@ -244,6 +247,13 @@ def dispatch(event, local=False):
         )
         if path == "/api/voice":
             require(not local and os.getenv("POLLY") == "true", "Use device speech.")
+            if "version" in data and (
+                data["version"] != notice["version"]
+                or data.get("sha256") != doc["sha256"]
+            ):
+                return answer(
+                    409, {"error": "Refresh the displayed answer before listening."}
+                )
             return answer(200, speech(info["hi"]), "audio/mpeg")
         return answer(200, {"notice": public_notice(notice), "info": info})
     return answer(404, {"error": "Route not found"})

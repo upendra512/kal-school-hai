@@ -7,7 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 with sync_playwright() as pl:
     browser = pl.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
-    root = "http://127.0.0.1:8787"
+    root = "http://127.0.0.1:8787/staff"
     page = browser.new_page()
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
