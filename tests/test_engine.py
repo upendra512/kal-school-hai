@@ -170,3 +170,38 @@ def test_other_district_same_date_is_independent(monkeypatch):
         DOCS, "alternate", dict(DOCS["kn07"], id="alternate", dates=[VALID["start"]])
     )
     assert evaluate(VALID)["exact"]
+
+
+def test_retry_bound_to_actor_payload_and_latest_version(tmp_path):
+    db = Store(tmp_path / "retry.db")
+    body = {**VALID, "requestId": "test-identical-retry"}
+
+    def send(payload=body, actor=STAFF, subject="one"):
+        result = review(payload, actor, db, subject=subject)
+        assert "receipt" not in result["body"]
+        return result["statusCode"], json.loads(result["body"])
+
+    first = send()[1]
+    assert not first["replay"]
+    assert send()[1] == {**first, "replay": True}
+    assert send(subject="two")[0] == 409
+    assert send(actor={**STAFF, "reviewer": False})[0] == 403
+    assert send({**body, "mode": "campus"})[0] == 409
+    assert send({**body, "version": 1, "requestId": "next-idempotent-id"})[0] == 200
+    assert send()[0] == 409
+    assert len(db.read("bd24/regular")["history"]) == 2
+
+
+def test_racing_retries_save_one_revision(tmp_path):
+    db = Store(tmp_path / "race.db")
+    start = Barrier(6)
+
+    def run(_):
+        start.wait()
+        return review({**VALID, "requestId": "same-request-from-one-user"}, STAFF, db)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(run, range(6)))
+    assert all(r["statusCode"] == 200 for r in results)
+    assert sum(not json.loads(r["body"])["replay"] for r in results) == 1
+    assert db.read("bd24/regular")["version"] == 1

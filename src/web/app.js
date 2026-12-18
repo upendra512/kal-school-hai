@@ -22,7 +22,8 @@ const modes = {
 };
 const names = { Budaun: "बदायूँ", "Kanpur Nagar": "कानपुर नगर" };
 const evidence = {
-  overlap: "Two archived orders cover this date. Resolve the overlap before sharing.",
+  overlap:
+    "Two archived orders cover this date. Resolve the overlap before sharing.",
   holiday: "Clause 1 grants this class a holiday on this date.",
   outside:
     "The order does not cover this date. Ask the school. No opening or closure is implied.",
@@ -385,6 +386,7 @@ async function family(poll = false) {
     }
   }
 }
+let attempt;
 $("publish").onclick = async () => {
   const id = revision,
     button = $("publish");
@@ -394,18 +396,23 @@ $("publish").onclick = async () => {
     if (!boot.local && !token)
       throw Error("Sign in as a school reviewer first.");
     if (version < 0) throw Error("Reload to read the latest revision.");
+    const fields = {
+      ...draft(),
+      mode: val("mode"),
+      demoRole: val("role"),
+      reviewed: $("verified").checked,
+      sha256: doc.sha256,
+      version,
+    };
+    const signature = JSON.stringify(fields);
+    if (attempt?.signature !== signature)
+      attempt = { signature, requestId: crypto.randomUUID() };
     const r = await api(
       "review",
-      {
-        ...draft(),
-        mode: val("mode"),
-        demoRole: val("role"),
-        reviewed: $("verified").checked,
-        sha256: doc.sha256,
-        version,
-      },
+      { ...fields, requestId: attempt.requestId },
       true,
     );
+    attempt = undefined;
     if (id !== revision) return;
     const area = $("decision");
     area.hidden = false;
@@ -516,7 +523,9 @@ $("import").onclick = () => {
     } finally {
       e.target.disabled = false;
       button.disabled = !box.value.trim();
-      box.oninput = () => { button.disabled = !box.value.trim(); };
+      box.oninput = () => {
+        button.disabled = !box.value.trim();
+      };
     }
   };
 };

@@ -1,6 +1,8 @@
 """API Gateway payload v2. The Lambda entry point never accepts demo identities."""
 
 import base64
+import hashlib
+import re
 import json
 import os
 from datetime import UTC, datetime
@@ -53,7 +55,11 @@ def answer(code, value, mime="application/json"):
     }
 
 
-def review(payload, user, store, bucket=None):
+def public_notice(record):
+    return {k: v for k, v in record.items() if k != "receipt"}
+
+
+def review(payload, user, store, bucket=None, subject="local"):
     doc = order(payload.get("id"))
     check = evaluate(payload)
     key = doc["id"] + "/" + payload["school"]
@@ -61,11 +67,30 @@ def review(payload, user, store, bucket=None):
     version = payload.get("version")
     require(type(version) == int and version >= 0)
     mode = payload.get("mode")
+    request_id = payload.get("requestId")
+    receipt = None
+    if request_id is not None:
+        require(
+            isinstance(request_id, str)
+            and re.fullmatch("[a-zA-Z0-9-]{16,64}", request_id)
+        )
+        # Only the immediately preceding, identical operation can be replayed.
+        serial = json.dumps([subject, payload], sort_keys=True, separators=(",", ":"))
+        receipt = hashlib.sha256(serial.encode()).hexdigest()
+
+    def repeated(item):
+        return bool(
+            receipt
+            and item.get("receipt") == receipt
+            and item["version"] == version + 1
+            and item.get("sha256") == doc["sha256"]
+        )
+
     ctx = {
         "reviewed": payload.get("reviewed") is True,
         "exactScope": check["exact"],
         "modePermitted": mode in MODES[doc["senior"]],
-        "current": version == prior["version"]
+        "current": (version == prior["version"] or repeated(prior))
         and payload.get("sha256") == doc["sha256"],
     }
     allowed = permission(doc, user, ctx)
@@ -78,6 +103,20 @@ def review(payload, user, store, bucket=None):
             409 if not ctx["current"] else 403,
             {"decision": "Deny", "checks": ctx, "version": prior["version"]},
         )
+
+    def accepted(item, replay):
+        return answer(
+            200,
+            {
+                "decision": "Allow",
+                "checks": ctx,
+                "notice": public_notice(item),
+                "replay": replay,
+            },
+        )
+
+    if repeated(prior):
+        return accepted(prior, True)
     record = {
         "version": version + 1,
         "mode": mode,
@@ -88,7 +127,13 @@ def review(payload, user, store, bucket=None):
     if bucket:
         record["snapshot"] = archive(bucket, record)
     update = {**record, "history": [record] + prior["history"][:19]}
+    if receipt:
+        update["receipt"] = receipt
     if not store.save(key, version, update):
+        if receipt:
+            winner = store.read(key)
+            if repeated(winner):
+                return accepted(winner, True)
         return answer(
             409,
             {
@@ -96,7 +141,7 @@ def review(payload, user, store, bucket=None):
                 "error": "A newer revision won the write. Reload before approving.",
             },
         )
-    return answer(200, {"decision": "Allow", "checks": ctx, "notice": update})
+    return accepted(update, False)
 
 
 def dispatch(event, local=False):
@@ -154,7 +199,13 @@ def dispatch(event, local=False):
                 "reviewer": data.get("demoRole") == "reviewer",
                 "district": doc["district"],
             }
-        return review(data, user, database(), None if local else os.environ["BUCKET"])
+        return review(
+            data,
+            user,
+            database(),
+            None if local else os.environ["BUCKET"],
+            "local" if local else claims.get("sub", ""),
+        )
     if path in ("/api/family", "/api/voice"):
         require(data.get("school") in ("regular", "council"))
         notice = database().read(doc["id"] + "/" + data["school"])
@@ -171,7 +222,7 @@ def dispatch(event, local=False):
         if path == "/api/voice":
             require(not local and os.getenv("POLLY") == "true", "Use device speech.")
             return answer(200, speech(info["hi"]), "audio/mpeg")
-        return answer(200, {"notice": notice, "info": info})
+        return answer(200, {"notice": public_notice(notice), "info": info})
     return answer(404, {"error": "Route not found"})
 
 
