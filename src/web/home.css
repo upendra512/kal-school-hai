@@ -464,3 +464,18 @@ dialog::backdrop {
 #stage button {
   background: #eef3ff;
 }
+#identity {
+  margin-top: 10px;
+}
+#identity p,
+#match {
+  margin: 10px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+#identity input {
+  width: 100%;
+  display: block;
+  font-size: 14px;
+  margin-top: 6px;
+}

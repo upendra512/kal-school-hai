@@ -377,6 +377,9 @@ async function start() {
   $("source").onchange = choose;
   for (const key of ["a", "b", "day", "council"]) $(key).onchange = render;
   $("lang").onclick = () => {
+    ++matchSeq;
+    $("match").replaceChildren();
+    $("localPdf").value = "";
     hi = !hi;
     populate(doc.id);
     render();
@@ -387,3 +390,56 @@ start().catch(() => {
   $("status").textContent =
     "Could not load archive. Please reload. / पेज फिर खोलें।";
 });
+
+let matchSeq = 0;
+$("localPdf").onchange = async () => {
+  const f = $("localPdf").files[0];
+  const id = ++matchSeq;
+  const box = $("match");
+  box.replaceChildren();
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) {
+    box.textContent = t(
+      "Choose a PDF up to 10 MB.",
+      "10 एमबी तक की पीडीएफ चुनें।",
+    );
+    return;
+  }
+  try {
+    const bytes = new Uint8Array(
+      await crypto.subtle.digest("SHA-256", await f.arrayBuffer()),
+    );
+    if (id !== matchSeq) return;
+    const hash = Array.from(bytes, (n) => n.toString(16).padStart(2, "0")).join(
+      "",
+    );
+    const found = [...data.orders, ...data.calendars].find(
+      (d) => d.sha256 === hash,
+    );
+    if (!found) {
+      box.textContent = t(
+        "No exact match. A scan or edited file can differ. Check the issuer.",
+        "सटीक मिलान नहीं मिला। स्कैन या बदली हुई फ़ाइल अलग हो सकती है। जारीकर्ता से पूछें।",
+      );
+      return;
+    }
+    const jump = node(
+      "button",
+      t("Open exact match · ", "मूल दस्तावेज़ देखें · ") +
+        sourceName(found) +
+        " · " +
+        fmt(found.issued || found.start),
+    );
+    jump.onclick = () => {
+      $("source").value = found.id;
+      choose();
+      $("source").focus();
+    };
+    box.replaceChildren(jump);
+  } catch {
+    box.textContent = t(
+      "Unable to check locally. No file was sent.",
+      "इस डिवाइस पर मिलान नहीं हो सका। कोई फ़ाइल नहीं भेजी गई।",
+    );
+  }
+};
