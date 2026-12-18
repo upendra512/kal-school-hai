@@ -1,0 +1,103 @@
+"""Offline integrity check by default. Use --deploy in an activated AWS sandbox."""
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--deploy",
+        action="store_true",
+        help="Upload artifacts to AWS and review a SAM change set. Charges may apply.",
+    )
+    parser.add_argument("--profile", help="Optional local AWS profile")
+    parser.add_argument("--region", default="us-east-1")
+    args = parser.parse_args()
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        zipfile.ZipFile(sys.argv[0]) as package,
+    ):
+        entries = package.read("SHA256SUMS").decode().splitlines()
+        pins = {line.split()[1]: line.split()[0] for line in entries}
+        if not {"lambda.zip", "template.yaml"} <= pins.keys():
+            raise SystemExit("Incomplete manifest")
+        for name, digest in pins.items():
+            raw = package.read(name)
+            if hashlib.sha256(raw).hexdigest() != digest:
+                raise SystemExit("Checksum mismatch for " + name)
+            if name in ("lambda.zip", "template.yaml"):
+                (Path(folder) / name).write_bytes(raw)
+        print("Release checksums passed.")
+        if not args.deploy:
+            return
+        if not all(shutil.which(exe) for exe in ("aws", "sam")):
+            raise SystemExit(
+                "Install AWS CLI v2 and SAM CLI, or use AWS CloudShell with both installed."
+            )
+        flags = ["--region", args.region]
+        if args.profile:
+            flags += ["--profile", args.profile]
+        caller = json.loads(
+            subprocess.check_output(
+                [
+                    "aws",
+                    "sts",
+                    "get-caller-identity",
+                    "--output",
+                    "json",
+                    "--no-cli-pager",
+                    *flags,
+                ]
+            )
+        )
+        if caller["Arn"].endswith(":root"):
+            raise SystemExit("Use a limited deployment role instead of root.")
+        print(
+            "AWS account",
+            caller["Account"],
+            "Region",
+            args.region,
+            "Stack kal-school-hai-demo",
+        )
+        subprocess.run(
+            ["sam", "validate", "--template-file", "template.yaml", *flags],
+            cwd=folder,
+            check=True,
+        )
+        if (
+            input(
+                "Upload artifacts to this account? AWS charges may apply. Type DEPLOY to proceed. "
+            )
+            != "DEPLOY"
+        ):
+            raise SystemExit("Upload cancelled")
+        subprocess.run(
+            [
+                "sam",
+                "deploy",
+                "--template-file",
+                "template.yaml",
+                "--stack-name",
+                "kal-school-hai-demo",
+                "--resolve-s3",
+                "--capabilities",
+                "CAPABILITY_IAM",
+                "--confirm-changeset",
+                "--no-fail-on-empty-changeset",
+                *flags,
+            ],
+            cwd=folder,
+            check=True,
+        )
+
+
+if __name__ == "__main__":
+    main()
