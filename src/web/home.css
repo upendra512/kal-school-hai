@@ -441,3 +441,26 @@ code {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+dialog {
+  width: min(92%, 490px);
+  padding: 24px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #0e214bb0;
+}
+#stage {
+  display: grid;
+  gap: 12px;
+}
+#exitTrial {
+  width: 100%;
+  margin-top: 20px;
+  border: 0;
+  color: var(--muted);
+}
+#stage button {
+  background: #eef3ff;
+}

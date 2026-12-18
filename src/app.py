@@ -30,6 +30,7 @@ LOG = Logger(service="kal-school-hai")
 database = lru_cache(maxsize=1)(connect)
 STATIC = {
     "/": ("home.html", "text/html"),
+    "/study.js": ("study.js", "text/javascript"),
     "/home.js": ("home.js", "text/javascript"),
     "/home.css": ("home.css", "text/css"),
     "/staff": ("index.html", "text/html"),

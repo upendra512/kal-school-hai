@@ -28,6 +28,9 @@ def build():
         + read("home.js")
         + "</script>",
     )
+    html = html.replace(
+        '<script src="/study.js"></script>', "<script>" + read("study.js") + "</script>"
+    )
     if 'src="/' in html or 'href="/home.' in html:
         raise ValueError("Unbundled dependency")
     return html
