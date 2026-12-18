@@ -1,0 +1,144 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Kal School Hai archive replay. Staff routes require Cognito ID tokens.
+Parameters:
+  ModelId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([a-z0-9.-]+:[0-9]+)?$'
+    Description: Optional regional Bedrock model ID for Converse document extraction
+  EnableSpeech:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+Conditions:
+  WithModel: !Not [!Equals [!Ref ModelId, '']]
+  WithSpeech: !Equals [!Ref EnableSpeech, 'true']
+Resources:
+  Archive:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      VersioningConfiguration: {Status: Enabled}
+      LifecycleConfiguration:
+        Rules:
+          - Id: LimitDemoSnapshots
+            Status: Enabled
+            Prefix: snapshots/
+            ExpirationInDays: 30
+            NoncurrentVersionExpiration: {NoncurrentDays: 7}
+  Notices:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: id, AttributeType: S}]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+  Staff:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: true}
+      Schema:
+        - {Name: district, AttributeDataType: String, Mutable: true}
+        - {Name: reviewer, AttributeDataType: String, Mutable: true}
+  StaffClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Staff
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      ReadAttributes: ['custom:district','custom:reviewer']
+      WriteAttributes: [name]
+      IdTokenValidity: 1
+  Http:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      DefaultRouteSettings: {ThrottlingBurstLimit: 12, ThrottlingRateLimit: 5}
+      Auth:
+        Authorizers:
+          StaffJwt:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !GetAtt Staff.ProviderURL
+              audience: [!Ref StaffClient]
+  Service:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Runtime: python3.12
+      Architectures: [x86_64]
+      MemorySize: 512
+      Timeout: 25
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Notices
+          BUCKET: !Ref Archive
+          CLIENT_ID: !Ref StaffClient
+          MODEL_ID: !Ref ModelId
+          POLLY: !Ref EnableSpeech
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem]
+              Resource: !GetAtt Notices.Arn
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub '${Archive.Arn}/snapshots/*'
+            - !If
+              - WithModel
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
+              - !Ref AWS::NoValue
+            - !If
+              - WithSpeech
+              - Effect: Allow
+                Action: polly:SynthesizeSpeech
+                Resource: '*'
+              - !Ref AWS::NoValue
+      Events:
+        Root:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /, Method: GET, PayloadFormatVersion: '2.0'}
+        Assets:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: '/{path+}', Method: GET, PayloadFormatVersion: '2.0'}
+        Review:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/review, Method: POST, Auth: {Authorizer: StaffJwt}}
+        Extract:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/extract, Method: POST, Auth: {Authorizer: StaffJwt}}
+        Parse:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/parse, Method: POST}
+        Check:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/check, Method: POST}
+        Family:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/family, Method: POST}
+        Voice:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/voice, Method: POST}
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Service}'
+      RetentionInDays: 7
+Outputs:
+  URL:
+    Value: !Sub 'https://${Http}.execute-api.${AWS::Region}.${AWS::URLSuffix}/'
+  Pool:
+    Value: !Ref Staff
+  SourceBucket:
+    Value: !Ref Archive

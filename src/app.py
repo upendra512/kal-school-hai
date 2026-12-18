@@ -55,8 +55,8 @@ def answer(code, value, mime="application/json"):
 
 def review(payload, user, store, bucket=None):
     doc = order(payload.get("id"))
-    key = doc["id"]
     check = evaluate(payload)
+    key = doc["id"] + "/" + payload["school"]
     prior = store.read(key)
     version = payload.get("version")
     require(type(version) == int and version >= 0)
@@ -154,7 +154,8 @@ def dispatch(event, local=False):
             )
         return review(data, user, database(), None if local else os.environ["BUCKET"])
     if path in ("/api/family", "/api/voice"):
-        notice = database().read(doc["id"])
+        require(data.get("school") in ("regular", "council"))
+        notice = database().read(doc["id"] + "/" + data["school"])
         if notice.get("sha256", doc["sha256"]) != doc["sha256"]:
             notice = {
                 "version": notice["version"],

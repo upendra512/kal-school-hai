@@ -1,0 +1,154 @@
+import json
+import os
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
+
+import pytest
+
+import app
+from app import review
+from engine import DOCS, evaluate, family, parse
+from storage import Store, connect
+
+VALID = dict(
+    id="bd24",
+    school="regular",
+    district="Budaun",
+    low=1,
+    high=8,
+    start="2024-01-24",
+    end="2024-01-27",
+    kind="pair",
+    mode="online",
+    reviewed=True,
+    version=0,
+    sha256=DOCS["bd24"]["sha256"],
+)
+STAFF = dict(reviewer=True, district="Budaun")
+
+
+@pytest.mark.parametrize("kind", ["pair", "range"])
+@pytest.mark.parametrize("high", range(1, 13))
+def test_budaun_matrix(high, kind):
+    result = evaluate({**VALID, "kind": kind, "high": high})
+    assert result["total"] == high * (2 if kind == "pair" else 4)
+    assert result["supported"] == min(high, 8) * 2
+    assert result["exact"] == (high == 8 and kind == "pair")
+
+
+@pytest.mark.parametrize(
+    "id,day,school,grade,expected",
+    [
+        ("bd24", "2024-01-25", "regular", 6, "outside"),
+        ("bd24", "2024-01-24", "regular", 8, "holiday"),
+        ("bd24", "2024-01-27", "regular", 9, "choice"),
+        ("bd20", "2024-01-20", "regular", 10, "hours"),
+        ("kn07", "2025-01-10", "regular", 7, "holiday"),
+        ("kn07", "2025-01-08", "council", 1, "exception"),
+        ("kn13", "2025-01-13", "regular", 11, "prefer"),
+        ("kn13", "2025-01-13", "council", 4, "exception"),
+        ("kn13", "2025-01-12", "regular", 4, "outside"),
+        ("kn13", "2026-01-13", "regular", 3, "outside"),
+    ],
+)
+def test_truth(id, day, school, grade, expected):
+    assert family(DOCS[id], day, grade, school, "pending")["code"] == expected
+
+
+@pytest.mark.parametrize(
+    "d",
+    [
+        {"low": True},
+        {"low": 0},
+        {"high": 13},
+        {"end": "2024-02-31"},
+        {"end": "2024-01-01"},
+        {"end": "2024-08-29"},
+        {"district": "other"},
+        {"id": "bad"},
+    ],
+)
+def test_bad_input(d):
+    with pytest.raises(ValueError):
+        evaluate({**VALID, **d})
+
+
+@pytest.mark.parametrize(
+    "s",
+    [
+        "Budaun classes 1 to 8 24 and 27 January 2024 holiday",
+        "बदायूँ कक्षा १ से ८ तक २४ व २७ जनवरी २०२४ को छुट्टी।",
+    ],
+)
+def test_parser(s):
+    assert evaluate({**VALID, **parse(s)})["exact"]
+    for bad in (
+        s + " except exams",
+        s.replace("2024", "").replace("२०२४", ""),
+        "closed tomorrow",
+        s + " नहीं",
+    ):
+        with pytest.raises(ValueError):
+            parse(bad)
+
+
+@pytest.mark.parametrize(
+    "changes,who,status",
+    [
+        ({"kind": "range"}, STAFF, 403),
+        ({"reviewed": False}, STAFF, 403),
+        ({"sha256": "stale"}, STAFF, 409),
+        ({"mode": "invalid"}, STAFF, 403),
+        ({"high": 12}, STAFF, 403),
+        ({"district": "Kanpur Nagar"}, STAFF, 403),
+        ({}, dict(reviewer=False, district="Budaun"), 403),
+        ({}, dict(reviewer=True, district="Kanpur Nagar"), 403),
+    ],
+)
+def test_denials(tmp_path, changes, who, status):
+    db = Store(tmp_path / "test.sqlite")
+    assert review({**VALID, **changes}, who, db)["statusCode"] == status
+    assert db.read("bd24/regular")["version"] == 0
+
+
+def compete(db):
+    sync = Barrier(2)
+    prior = db.read("bd24/regular")["version"]
+
+    def approve(mode):
+        sync.wait()
+        return review({**VALID, "version": prior, "mode": mode}, STAFF, db)[
+            "statusCode"
+        ]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(approve, ["campus", "online"])) == [200, 409]
+    assert db.read("bd24/regular")["version"] == prior + 1
+    assert db.read("bd24/council")["version"] == 0
+    assert review({**VALID, "version": prior}, STAFF, db)["statusCode"] == 409
+
+
+def test_local_writers(tmp_path):
+    compete(Store(tmp_path / "check.sqlite"))
+
+
+@pytest.mark.skipif(
+    not os.getenv("DDB_LOCAL"),
+    reason="Use isolated DynamoDB Local to exercise real conditional puts",
+)
+def test_dynamo_writers():
+    compete(connect())
+
+
+def test_token_forgery(monkeypatch, tmp_path):
+    monkeypatch.setattr(app, "database", lambda: Store(tmp_path / "db.sqlite"))
+    monkeypatch.setenv("BUCKET", "test-archive")
+    result = app.handler(
+        {
+            "rawPath": "/api/review",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps({**VALID, "demoRole": "reviewer"}),
+        },
+        None,
+    )
+    assert result["statusCode"] == 403

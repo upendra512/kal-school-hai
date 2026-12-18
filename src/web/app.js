@@ -250,7 +250,7 @@ function show(screenName) {
   else {
     familySeq++;
     history.replaceState(null, "", location.pathname);
-    check();
+    selectOrder().catch((e) => warn(e.message));
   }
 }
 function shareURL() {
@@ -605,7 +605,7 @@ async function init() {
   }
 }
 $("doc").onchange = () => selectOrder().catch((e) => warn(e.message));
-$("type").onchange = () => (screen === "family" ? family() : check());
+$("type").onchange = () => selectOrder().catch((e) => warn(e.message));
 for (const key of ["low", "high", "start", "end", "mode", "role"])
   $(key).onchange = () => check();
 for (const key of ["day", "child1", "child2"]) $(key).onchange = () => family();
