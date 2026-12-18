@@ -4,7 +4,16 @@
 
 Kal School Hai? lets a school check a forwarded holiday message before sharing it. A family can follow one link for two children, see the supporting clause in English and Hindi and see later timetable corrections.
 
-> This is a historical replay of four Uttar Pradesh orders. The messages, school choices and reviewers are examples. Confirm current arrangements with the school or district.
+> Archive demo only. The four Uttar Pradesh district orders are historical. The school choices and forwarded messages are fictional examples. Always confirm current arrangements with the school or district.
+
+## Try it in a minute
+
+Open the family desk after [starting the app](#run-in-a-fresh-checkout). No sign-in is required. Select **25 Jan**, then **27 Jan**. Watch the two siblings get different answers. Expand **Check a forward**. Try changing the dates and the classes in the sample independently. Then select **School desk** to inspect individual claims or try publication locally.
+
+**20 source documents** include four [district orders](src/orders.json), 13 school calendars and three regional calendars. The [calendar index](src/calendars.json) records the page, inclusive dates, scope, URL and SHA-256 of each PDF. A calendar describes only the named institution or region. It cannot grant a district-wide closure. Try 6 January 2026 at KV No. 2 Kharagpur and KV CLRI Chennai. The first calendar lists a break, while the second break ends on 1 January. Nothing follows about opening, bus service or subsequent changes.
+
+**Working without a connection** is possible once you generate the standalone file with `python tools/offline.py Kal_School_Hai_Pilot.html` after installing dependencies. Open it locally. It contains the family desk, sample correction, on-device PDF matching and a [voluntary timed study](docs/PILOT.md). It carries no school revisions and cannot publish. External PDF links require internet access. Audio depends on installed voices. The school desk at /staff and live demo revisions need the server.
+
 
 [Winter Hacks write-up](SUBMISSION.md) · [Four original sources and hashes](src/orders.json) · [Publication policy](src/review.cedar) · [AWS deployment](docs/DEPLOY.md)
 
@@ -33,15 +42,15 @@ Open [127.0.0.1:8787](http://127.0.0.1:8787/). The loopback server uses simulate
 
 ## Try the hard case
 
-1. Start with the Budaun order issued 23 January 2024. The invented forward claims holidays for classes 1–12 on 24–27 January. Select a cell to inspect its evidence. The checker flags **32 of 48** class and date combinations. No decision about opening on the 25th or 26th follows from this order.
+1. Open [School desk](http://127.0.0.1:8787/staff). Start with the Budaun order issued 23 January 2024. The invented forward claims holidays for classes 1–12 on 24–27 January. Select a cell to inspect its evidence. The checker flags **32 of 48** class and date combinations. No decision about opening on the 25th or 26th follows from this order.
 2. Try approving that draft with the demo reviewer. Cedar denies it. Select only the two named dates. Eight claims about classes 9–12 still lack support.
 3. Choose **Match the order**, select online teaching for senior classes and review the original PDF. Confirm the checkbox and publish. **Family view** now shows a holiday for Class 6 and an online lesson for Class 10 on the 24th.
-4. Open the family link in another tab. Change the schedule to the permitted on-campus window and publish again. The family page checks for updates every six seconds while visible. A reviewer with the earlier revision must reload.
+4. Open the family link in another tab. Change the schedule to the permitted on-campus window and publish again. The shared /staff family view checks for updates every six seconds while visible. The public landing page checks when loaded or when inputs change. A reviewer with the earlier revision must reload.
 5. Switch to Kanpur Nagar, 6 January 2025. A genuine five-day range supports 40 combinations for classes 1–8. Switch to a council school to see why the same answer cannot be applied there.
 
 ### Check a document
 
-Run `python tools/fetch.py` to retrieve the four district PDFs. The tool stops on any digest mismatch. In **Paste or upload**, try originals/bd24.pdf, then open its matching order. A SHA-256 match establishes byte identity with an archived file. It cannot establish legal authenticity, current validity or the accuracy of a forwarded summary.
+Run `python tools/fetch.py` to retrieve the four district PDFs. Add `--calendars` for the additional 16 PDFs. Use **Match a PDF on this device** in the family desk to identify any of the 20 without uploading. The separate staff workflow accepts the four district PDFs. The tool stops on any digest mismatch. In **Paste or upload**, try originals/bd24.pdf, then open its matching order. A SHA-256 match establishes byte identity with an archived file. It cannot establish legal authenticity, current validity or the accuracy of a forwarded summary.
 
 The parser supports a single positive January claim with district, numeric class range, dates and year. For example, paste either of these lines separately.
 
@@ -70,7 +79,7 @@ flowchart TD
 
 - The checker compares one order at a time. Missing dates, district mismatches, overlapping archive entries and separate council provisions block affected claims. A supported subset can be inspected. Publication requires the full reviewed holiday scope.
 - The family page displays the archived district rule independently of a school decision. Only an approved schedule can select an option for senior students. If the source hash changes, the previous timetable is withheld.
-- The server computes all approval facts. [Cedar](src/review.cedar) checks reviewer role, district, explicit review, exact scope, schedule and freshness. A conditional write protects against a race after that decision.
+- The server computes all approval facts. [Cedar](src/review.cedar) checks reviewer role, district, explicit review, exact scope, schedule and freshness. A conditional write protects against a race after that decision. An identical retry by the same authorized reviewer can recover the latest receipt without advancing the revision. An obsolete or changed request fails. Receipt digests stay out of family responses. Both children share one consistent DynamoDB read.
 - Each order and school category has one demo schedule and up to 20 revisions. A real rollout would require school-specific identity, authority validation, supersession review and a current official feed. The prototype has no student directory or messaging integration.
 
 ## What runs where
@@ -98,9 +107,11 @@ For the optional browser test, start the app against fresh data. In a second she
 python -m pip install playwright
 python -m playwright install chromium
 python tools/browser_smoke.py
+python tools/offline.py Kal_School_Hai_Pilot.html
+python tools/family_smoke.py Kal_School_Hai_Pilot.html
 ```
 
-The browser test writes two revisions and checks both views at six widths. It also exercises PDF matching if originals/bd24.pdf exists.
+The first browser test writes two revisions and checks both views at six widths. The second checks both languages and all study sequences online and offline. Pass `--original originals/bd24.pdf` to include the original on-device PDF check in the second test. See the [measurement notes](docs/PILOT.md) for the local latency benchmark and the separate human study protocol.
 
 ## Credits and AI assistance
 
