@@ -82,6 +82,7 @@ function choose() {
   );
   $("day").value = doc.start || doc.dates[0];
   $("council").checked = false;
+  $("explicit").checked = $("junior").checked = false;
   $("councilRow").hidden = doc.senior !== "prefer";
   for (const key of ["a", "b"]) $(key).closest("label").hidden = !doc.dates;
   document.querySelector(".fields").classList.toggle("calendar", !doc.dates);
@@ -233,6 +234,7 @@ async function render() {
   stop();
   request?.abort();
   dates();
+  compareForward();
   $("answers").replaceChildren();
   $("proof").hidden = $("actions").hidden = true;
   $("feedback").textContent = "";
@@ -443,3 +445,64 @@ $("localPdf").onchange = async () => {
     );
   }
 };
+
+function compareForward() {
+  $("forward").hidden = !doc.dates;
+  if (!doc.dates) return;
+  const all = [];
+  for (
+    let n = Date.parse(doc.dates[0]);
+    n <= Date.parse(doc.dates.at(-1));
+    n += 86400000
+  )
+    all.push(new Date(n).toISOString().slice(0, 10));
+  $("explicit").closest("label").hidden = all.length === doc.dates.length;
+  const days = $("explicit").checked ? doc.dates : all;
+  const upper = $("junior").checked ? 8 : 12;
+  const when =
+    days.length === 1
+      ? fmt(days[0])
+      : days.length !== all.length
+        ? days.map(fmt).join(t(" and ", " और "))
+        : fmt(days[0]) + t(" through ", " से ") + fmt(days.at(-1));
+  $("sample").textContent =
+    sourceName(doc) +
+    t(" · Holiday for classes 1–", " · अवकाश कक्षा 1–") +
+    upper +
+    " · " +
+    when;
+  const holder = $("breakdown");
+  holder.replaceChildren();
+  let unsupported = 0;
+  for (const day of days) {
+    const groups = doc.lookup[school()][day] || ["outside", "outside"];
+    const row = node("div", fmt(day));
+    for (const [idx, start, end] of [
+      [0, 1, 8],
+      [1, 9, 12],
+    ]) {
+      if (start > upper) continue;
+      const ok = groups[idx] === "holiday";
+      if (!ok) unsupported += end - start + 1;
+      const item = node(
+        "span",
+        start +
+          "–" +
+          end +
+          " · " +
+          (ok ? t("Supported", "पुष्टि") : t("Unconfirmed", "अपुष्ट")),
+      );
+      if (ok) item.className = "supported";
+      row.append(item);
+    }
+    holder.append(row);
+  }
+  $("count").textContent = t(
+    unsupported +
+      " of " +
+      days.length * upper +
+      " class and date claims unsupported",
+    days.length * upper + " में से " + unsupported + " दावों की पुष्टि नहीं हुई",
+  );
+}
+$("explicit").onchange = $("junior").onchange = compareForward;

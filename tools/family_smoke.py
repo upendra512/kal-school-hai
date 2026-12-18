@@ -26,6 +26,12 @@ def check(browser, source, offline):
     expect(p.locator("#answers")).to_contain_text("Holiday")
     expect(p.locator("#answers")).to_contain_text("Ask about class mode")
     assert p.locator("#source option").count() == 20
+    p.click("#forward summary")
+    expect(p.locator("#count")).to_contain_text("32 of 48")
+    p.check("#explicit")
+    expect(p.locator("#count")).to_contain_text("8 of 24")
+    p.check("#junior")
+    expect(p.locator("#count")).to_contain_text("0 of 16")
     p.locator(".utils button").nth(1).click()
     expect(p.locator("#citation")).to_contain_text("27-01-2024")
     p.click("#shortcuts button:nth-child(2)")

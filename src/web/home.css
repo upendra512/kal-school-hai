@@ -479,3 +479,58 @@ dialog::backdrop {
   font-size: 14px;
   margin-top: 6px;
 }
+#forward {
+  margin-top: 10px;
+}
+#sample {
+  margin: 14px 0;
+  font-weight: 600;
+}
+.switches,
+#breakdown div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.switches input {
+  min-height: auto;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 6px;
+  accent-color: var(--brand);
+}
+#count {
+  display: block;
+  margin: 14px 0 8px;
+  font-weight: 750;
+}
+#breakdown div {
+  font-size: 14px;
+  margin: 6px 0;
+}
+#breakdown span {
+  border-radius: 8px;
+  background: #fff1dd;
+  color: #8d4414;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+#breakdown .supported {
+  background: #e0f6ec;
+  color: #086347;
+}
+@media (max-width: 530px) {
+  #breakdown div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+  }
+  #breakdown div::before {
+    content: none;
+  }
+  #breakdown span:first-child {
+    grid-column: 1;
+  }
+}
