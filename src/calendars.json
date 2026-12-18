@@ -1,0 +1,162 @@
+[
+  {
+    "id": "ghazipur",
+    "name": "KV Ghazipur",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv0262b1ee604736dfea1784bf9f35a6/uploads/2025/01/2025011720.pdf",
+    "sha256": "67f317e4e8b37391a1b9612bdc174066a66c9b08c99badbf98bd67ecf3a39ba8"
+  },
+  {
+    "id": "kgp2",
+    "name": "PM SHRI KV No. 2 Kharagpur",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv053347bf3ff23af54c091606d53312/uploads/2025/02/2025022777.pdf",
+    "sha256": "c6771abbca93faecfaa793a06c47d09d3bb19b3d5968259ac4bb208c37d3c420"
+  },
+  {
+    "id": "koliwada",
+    "name": "PM SHRI KV Koliwada",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-01",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv0449ee3c0d87dd2f43a26908727f2f/uploads/2025/04/2025040973.pdf",
+    "sha256": "dd6624eb88ac6f2ba1b3aed20610b394c6ef93d12f621cae28e35068450a55c7"
+  },
+  {
+    "id": "barrackpore",
+    "name": "PM SHRI KV Barrackpore (Army)",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv05c0131c98847f4e34f78af90124a5/uploads/2025/02/2025021540.pdf",
+    "sha256": "cf2c682783c217f663fde256dcab765d915ec785e7df78897bf754791bd09e33"
+  },
+  {
+    "id": "tarakeswar",
+    "name": "KV Tarakeswar",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv02099368b67c4b2d8e08b297cab467/uploads/2025/01/2025012048.pdf",
+    "sha256": "b10759dc061d76a5d460a74943a72d92ce07336662be6d01b5c57c4f9148e277"
+  },
+  {
+    "id": "binnaguri",
+    "name": "PM SHRI KV No. 1 Binnaguri Cantt",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv02d2cb005392d08501d000bf2f7215/uploads/2025/01/2025012198.pdf",
+    "sha256": "5cfe69dec1e58922a11a57b5c6b38383be35bd6605af9570a898d6d82211aa8d"
+  },
+  {
+    "id": "ranaghat",
+    "name": "PM SHRI KV Ranaghat",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv0467b68fdc485834af4d3a5b007264/uploads/2025/02/2025020356.pdf",
+    "sha256": "68bb0352ac9a929df2ea06babd63056dfada084fb9602d0b9ef2d4ef300366d4"
+  },
+  {
+    "id": "ajni",
+    "name": "PM SHRI KV Ajni, Nagpur",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-01",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv01c93714cbbba0bfeac9ae691d801b/uploads/2025/02/2025020552.pdf",
+    "sha256": "ab1de469c715f70bd0999e02642e518f67158b5e5bf873e568af778fce50f862"
+  },
+  {
+    "id": "cmeri",
+    "name": "PM SHRI KV CMERI Durgapur",
+    "scope": "school",
+    "start": "2024-12-24",
+    "end": "2025-01-12",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv05e45ed83250de8931875e20fde4d8/uploads/2024/08/2024111638.pdf",
+    "sha256": "7d8bf98cf9046e512e1664a2edc981d0751f9106689445bf5aa3794a8a316042"
+  },
+  {
+    "id": "clri",
+    "name": "PM SHRI KV CLRI, Adyar, Chennai",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-01",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv01c517e8331aa8b2557ec9343452b8/uploads/2025/01/2025011699.pdf",
+    "sha256": "2878c4ed250acb7d8605034c86e3390c9a96b1dd5202eae9b090023273d0ad40"
+  },
+  {
+    "id": "gopalganj",
+    "name": "KV Gopalganj",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv051d4a788bf4ccb4f5403dee6803fb/uploads/2025/01/2025012354.pdf",
+    "sha256": "8986fd341ecdace2da6bb39045de5d85a9de6df9e178ef93e7cb7e775647aec4"
+  },
+  {
+    "id": "howrah",
+    "name": "PM SHRI KV Bamangachi, Howrah",
+    "scope": "school",
+    "start": "2026-12-23",
+    "end": "2027-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv01f061d5ada171e9c14644d79bfe52/uploads/2026/08/2026081747.pdf",
+    "sha256": "99e971261f33105ec2e9facfa2ad16ed580f67e778a87c59c296bf13994ba1ba"
+  },
+  {
+    "id": "crpf",
+    "name": "KV CRPF Durgapur",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv045f32efc7972294882dc50a9c79a8/uploads/2025/01/2025011465.pdf",
+    "sha256": "ce5fa5ffb50a358979feef428a71b7bef18e1912a778684e3361d8ac14887ebb"
+  },
+  {
+    "id": "ern24",
+    "name": "KVS Ernakulam Region",
+    "scope": "region",
+    "start": "2024-12-24",
+    "end": "2025-01-02",
+    "page": 9,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv02caee0541ba3f113e62df44e1b860/uploads/2024/06/2024063028.pdf",
+    "sha256": "5f54a79985c61075f445d8c70c8cb650e90dbd09c371a65231e0101ffe4596db"
+  },
+  {
+    "id": "chn24",
+    "name": "KVS Chennai Region",
+    "scope": "region",
+    "start": "2024-12-24",
+    "end": "2025-01-02",
+    "page": 8,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv01cc0c5369b7ddbf0e9a44723e2824/uploads/2024/09/2024091828.pdf",
+    "sha256": "8dcc36a81a56cc71b05d4685e42b317ad2035e447d42083f117d2288ca7f18dd"
+  },
+  {
+    "id": "ern25",
+    "name": "KVS Ernakulam Region",
+    "scope": "region",
+    "start": "2025-12-23",
+    "end": "2026-01-01",
+    "page": 9,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv01150dfef97b7909c9e2d931f54fe2/uploads/2025/09/2025092080.pdf",
+    "sha256": "7af47bd0c9bacd5dbb510d7c4b2397f96a5dcf9e90c769bd0540a46ec0550611"
+  }
+]

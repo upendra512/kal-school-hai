@@ -198,3 +198,10 @@ def family(doc, day, grade, school, mode):
         "en": f"Archive • {doc['district']} • {day} • Class {grade}. {en}",
         "hi": f"पुराना आदेश • {NAMES[doc['district']]} • {day} • कक्षा {grade}। {hi}",
     }
+
+
+# A winter break on an academic calendar cannot authorize a district closure.
+CALENDARS = {
+    row["id"]: row
+    for row in json.loads((BASE / "calendars.json").read_text(encoding="utf8"))
+}
