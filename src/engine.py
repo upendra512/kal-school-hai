@@ -151,46 +151,7 @@ def family(doc, day, grade, school, mode):
         and mode != "pending"
     ):
         result = mode
-    messages = {
-        "holiday": ("Holiday under clause 1.", "बिंदु 1 के अनुसार अवकाश था।"),
-        "overlap": (
-            "Two archived orders cover this date. Check with the school.",
-            "इस तारीख के लिए दो आदेश हैं। स्कूल से पुष्टि करें।",
-        ),
-        "outside": (
-            "This date is outside this order. Ask the school.",
-            "यह तारीख आदेश में नहीं है। स्कूल से पुष्टि करें।",
-        ),
-        "exception": (
-            "Council schools follow a separate provision. Ask the school.",
-            "परिषदीय विद्यालयों के लिए अलग आदेश लागू है। स्कूल से पुष्टि करें।",
-        ),
-        "hours": (
-            "Clause 2 limits classes to the 10 AM–3 PM window. Confirm the timetable.",
-            "बिंदु 2 के अनुसार कक्षा सुबह 10 से दोपहर 3 बजे के बीच थी। सही समय स्कूल से पूछें।",
-        ),
-        "choice": (
-            "Clause 2 permits online classes or on-site teaching within 10 AM–3 PM. Ask the school.",
-            "बिंदु 2 के अनुसार ऑनलाइन या सुबह 10 से दोपहर 3 के बीच स्कूल में कक्षा हो सकती थी। स्कूल से पुष्टि करें।",
-        ),
-        "prefer": (
-            "If no separate holiday applies, online where possible. Otherwise within 10 AM–3 PM. Confirm with school.",
-            "अलग से छुट्टी न होने पर संभव हो तो ऑनलाइन कक्षा, अन्यथा सुबह 10 से दोपहर 3 के बीच स्कूल में। स्कूल से पूछें।",
-        ),
-        "online": (
-            "Demo school chose online classes under clause 2. Check for separate holidays.",
-            "बिंदु 2 के तहत उदाहरण के स्कूल ने ऑनलाइन कक्षा चुनी। अलग अवकाश की पुष्टि करें।",
-        ),
-        "campus": (
-            "Demo school selected on-site classes within 10 AM–3 PM. Confirm exact hours.",
-            "उदाहरण के स्कूल में सुबह 10 से दोपहर 3 के बीच कक्षा। सही समय स्कूल से पूछें।",
-        ),
-        "fallback": (
-            "Demo school has no online option. If no other holiday applies, classes within 10 AM–3 PM.",
-            "उदाहरण के स्कूल में ऑनलाइन सुविधा नहीं है। अन्य अवकाश न होने पर सुबह 10 से दोपहर 3 के बीच कक्षा।",
-        ),
-    }
-    en, hi = messages[result]
+    en, hi = MESSAGES[result]
     return {
         "code": result,
         "grade": grade,
@@ -205,3 +166,68 @@ CALENDARS = {
     row["id"]: row
     for row in json.loads((BASE / "calendars.json").read_text(encoding="utf8"))
 }
+
+
+MESSAGES = {
+    "holiday": ("Holiday under clause 1.", "बिंदु 1 के अनुसार अवकाश था।"),
+    "overlap": (
+        "Two archived orders cover this date. Check with the school.",
+        "इस तारीख के लिए दो आदेश हैं। स्कूल से पुष्टि करें।",
+    ),
+    "outside": (
+        "This date is outside this order. Ask the school.",
+        "यह तारीख आदेश में नहीं है। स्कूल से पुष्टि करें।",
+    ),
+    "exception": (
+        "Council schools follow a separate provision. Ask the school.",
+        "परिषदीय विद्यालयों के लिए अलग आदेश लागू है। स्कूल से पुष्टि करें।",
+    ),
+    "hours": (
+        "Clause 2 limits classes to the 10 AM–3 PM window. Confirm the timetable.",
+        "बिंदु 2 के अनुसार कक्षा सुबह 10 से दोपहर 3 बजे के बीच थी। सही समय स्कूल से पूछें।",
+    ),
+    "choice": (
+        "Clause 2 permits online classes or on-site teaching within 10 AM–3 PM. Ask the school.",
+        "बिंदु 2 के अनुसार ऑनलाइन या सुबह 10 से दोपहर 3 के बीच स्कूल में कक्षा हो सकती थी। स्कूल से पुष्टि करें।",
+    ),
+    "prefer": (
+        "If no separate holiday applies, online where possible. Otherwise within 10 AM–3 PM. Confirm with school.",
+        "अलग से छुट्टी न होने पर संभव हो तो ऑनलाइन कक्षा, अन्यथा सुबह 10 से दोपहर 3 के बीच स्कूल में। स्कूल से पूछें।",
+    ),
+    "online": (
+        "Demo school chose online classes under clause 2. Check for separate holidays.",
+        "बिंदु 2 के तहत उदाहरण के स्कूल ने ऑनलाइन कक्षा चुनी। अलग अवकाश की पुष्टि करें।",
+    ),
+    "campus": (
+        "Demo school selected on-site classes within 10 AM–3 PM. Confirm exact hours.",
+        "उदाहरण के स्कूल में सुबह 10 से दोपहर 3 के बीच कक्षा। सही समय स्कूल से पूछें।",
+    ),
+    "fallback": (
+        "Demo school has no online option. If no other holiday applies, classes within 10 AM–3 PM.",
+        "उदाहरण के स्कूल में ऑनलाइन सुविधा नहीं है। अन्य अवकाश न होने पर सुबह 10 से दोपहर 3 के बीच कक्षा।",
+    ),
+}
+
+
+def directory():
+    """Compile offline decisions with exactly the same precedence as the API."""
+    return {
+        "messages": MESSAGES,
+        "districts": NAMES,
+        "orders": [
+            {
+                **doc,
+                "lookup": {
+                    school: {
+                        day: [
+                            status(doc, doc["district"], school, g, day) for g in (1, 9)
+                        ]
+                        for day in doc["dates"]
+                    }
+                    for school in ("regular", "council")
+                },
+            }
+            for doc in DOCS.values()
+        ],
+        "calendars": list(CALENDARS.values()),
+    }

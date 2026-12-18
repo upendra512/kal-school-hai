@@ -37,3 +37,18 @@ def test_orders_have_evidence():
         assert d["evidence"]["holiday"] and d["evidence"]["senior"]
         if d["senior"] == "prefer":
             assert d["evidence"]["exception"]
+
+
+def test_offline_decisions_match_server_for_every_covered_class():
+    from engine import directory, family
+
+    data = directory()
+    for doc in data["orders"]:
+        for school, days in doc["lookup"].items():
+            for day, groups in days.items():
+                for grade in range(1, 13):
+                    expected = family(doc, day, grade, school, "pending")
+                    assert groups[grade > 8] == expected["code"]
+                    assert expected["hi"].endswith(
+                        data["messages"][expected["code"]][1]
+                    )

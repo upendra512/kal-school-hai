@@ -15,6 +15,7 @@ from engine import (
     DOCS,
     MODES,
     RULE,
+    directory,
     evaluate,
     family,
     order,
@@ -151,6 +152,10 @@ def dispatch(event, local=False):
     if method == "GET" and path in STATIC:
         name, mime = STATIC[path]
         return answer(200, (BASE / "web" / name).read_text(encoding="utf8"), mime)
+    if method == "GET" and path == "/api/directory":
+        return answer(
+            200, {**directory(), "polly": not local and os.getenv("POLLY") == "true"}
+        )
     if method == "GET" and path == "/api/boot":
         return answer(
             200,
