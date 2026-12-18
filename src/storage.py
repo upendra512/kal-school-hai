@@ -28,15 +28,19 @@ class Store:
                     "SELECT body FROM notices WHERE id=?", (key,)
                 ).fetchone()
                 body = row and row[0]
-        return json.loads(body) if body else dict(version=0, mode="pending", history=[])
+        return (
+            json.loads(body)
+            if body
+            else {"version": 0, "mode": "pending", "history": []}
+        )
 
     def save(self, key, previous, new):
         body = json.dumps(new)
         if self.table:
-            params = dict(
-                Item=dict(id=key, version=previous + 1, body=body),
-                ConditionExpression="attribute_not_exists(id)",
-            )
+            params = {
+                "Item": {"id": key, "version": previous + 1, "body": body},
+                "ConditionExpression": "attribute_not_exists(id)",
+            }
             if previous:
                 params.update(
                     ConditionExpression="#v = :prev",
@@ -79,8 +83,8 @@ def connect():
         except client.meta.client.exceptions.ResourceNotFoundException:
             table = client.create_table(
                 TableName=table.name,
-                KeySchema=[dict(AttributeName="id", KeyType="HASH")],
-                AttributeDefinitions=[dict(AttributeName="id", AttributeType="S")],
+                KeySchema=[{"AttributeName": "id", "KeyType": "HASH"}],
+                AttributeDefinitions=[{"AttributeName": "id", "AttributeType": "S"}],
                 BillingMode="PAY_PER_REQUEST",
             )
             table.wait_until_exists()

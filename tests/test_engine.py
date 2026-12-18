@@ -10,21 +10,21 @@ from app import review
 from engine import DOCS, evaluate, family, parse
 from storage import Store, connect
 
-VALID = dict(
-    id="bd24",
-    school="regular",
-    district="Budaun",
-    low=1,
-    high=8,
-    start="2024-01-24",
-    end="2024-01-27",
-    kind="pair",
-    mode="online",
-    reviewed=True,
-    version=0,
-    sha256=DOCS["bd24"]["sha256"],
-)
-STAFF = dict(reviewer=True, district="Budaun")
+VALID = {
+    "id": "bd24",
+    "school": "regular",
+    "district": "Budaun",
+    "low": 1,
+    "high": 8,
+    "start": "2024-01-24",
+    "end": "2024-01-27",
+    "kind": "pair",
+    "mode": "online",
+    "reviewed": True,
+    "version": 0,
+    "sha256": DOCS["bd24"]["sha256"],
+}
+STAFF = {"reviewer": True, "district": "Budaun"}
 
 
 @pytest.mark.parametrize("kind", ["pair", "range"])
@@ -101,8 +101,8 @@ def test_parser(s):
         ({"mode": "invalid"}, STAFF, 403),
         ({"high": 12}, STAFF, 403),
         ({"district": "Kanpur Nagar"}, STAFF, 403),
-        ({}, dict(reviewer=False, district="Budaun"), 403),
-        ({}, dict(reviewer=True, district="Kanpur Nagar"), 403),
+        ({}, {"reviewer": False, "district": "Budaun"}, 403),
+        ({}, {"reviewer": True, "district": "Kanpur Nagar"}, 403),
     ],
 )
 def test_denials(tmp_path, changes, who, status):
@@ -152,3 +152,21 @@ def test_token_forgery(monkeypatch, tmp_path):
         None,
     )
     assert result["statusCode"] == 403
+
+
+def test_overlapping_archive_entries_block_publication(tmp_path, monkeypatch):
+    old = DOCS["bd24"]
+    competing = dict(old, id="alternate", dates=[VALID["start"]], senior="hours")
+    monkeypatch.setitem(DOCS, competing["id"], competing)
+    assert family(old, VALID["start"], 6, "regular", "pending")["code"] == "overlap"
+    assert family(old, VALID["start"], 10, "regular", "online")["code"] == "overlap"
+    assert family(old, VALID["end"], 6, "regular", "pending")["code"] == "holiday"
+    assert evaluate(VALID)["supported"] == 8
+    assert review(VALID, STAFF, Store(tmp_path / "db.sqlite"))["statusCode"] == 403
+
+
+def test_other_district_same_date_is_independent(monkeypatch):
+    monkeypatch.setitem(
+        DOCS, "alternate", dict(DOCS["kn07"], id="alternate", dates=[VALID["start"]])
+    )
+    assert evaluate(VALID)["exact"]

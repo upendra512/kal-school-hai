@@ -57,7 +57,7 @@ def test_cloud_handler(monkeypatch):
         event.update(
             rawPath="/api/family",
             body=json.dumps(
-                dict(id="bd24", day=VALID["start"], school="regular", grade=9)
+                {"id": "bd24", "day": VALID["start"], "school": "regular", "grade": 9}
             ),
         )
         assert json.loads(app.handler(event, None)["body"])["info"]["code"] == "online"
@@ -80,13 +80,13 @@ def test_speech_contract(monkeypatch):
         stub.add_response(
             "synthesize_speech",
             {"AudioStream": StreamingBody(io.BytesIO(b"mp3"), 3)},
-            dict(
-                Text="कक्षा",
-                OutputFormat="mp3",
-                VoiceId="Aditi",
-                Engine="standard",
-                LanguageCode="hi-IN",
-            ),
+            {
+                "Text": "कक्षा",
+                "OutputFormat": "mp3",
+                "VoiceId": "Aditi",
+                "Engine": "standard",
+                "LanguageCode": "hi-IN",
+            },
         )
         assert media.speech("कक्षा") == b"mp3"
 
@@ -101,17 +101,17 @@ def test_transcribe_contract(raw, monkeypatch):
     with Stubber(api) as stub:
         stub.add_response(
             "converse",
-            dict(
-                output={
+            {
+                "output": {
                     "message": {
                         "role": "assistant",
                         "content": [{"text": "public draft"}],
                     }
                 },
-                stopReason="end_turn",
-                usage=dict(inputTokens=1, outputTokens=2, totalTokens=3),
-                metrics=dict(latencyMs=1),
-            ),
+                "stopReason": "end_turn",
+                "usage": {"inputTokens": 1, "outputTokens": 2, "totalTokens": 3},
+                "metrics": {"latencyMs": 1},
+            },
             {
                 "modelId": "amazon.nova-lite-v1:0",
                 "messages": ANY,
@@ -119,6 +119,50 @@ def test_transcribe_contract(raw, monkeypatch):
             },
         )
         assert (
-            media.extract(dict(file=base64.b64encode(raw).decode()), False)["text"]
+            media.extract({"file": base64.b64encode(raw).decode()}, False)["text"]
             == "public draft"
         )
+
+
+def test_changed_file_never_receives_hash_match(monkeypatch):
+    import hashlib
+
+    raw = b"%PDF-1.5 example"
+    monkeypatch.setattr(
+        media,
+        "DOCS",
+        {"known": {"id": "known", "sha256": hashlib.sha256(raw).hexdigest()}},
+    )
+    monkeypatch.delenv("MODEL_ID", raising=False)
+
+    def check(data):
+        return media.extract({"file": base64.b64encode(data).decode()}, False)
+
+    assert check(raw)["match"] == "known"
+    with pytest.raises(ValueError, match="disabled"):
+        check(raw + b"!")
+
+
+def test_source_digest_change_invalidates_old_schedule(monkeypatch, tmp_path):
+    from storage import Store
+
+    db = Store(tmp_path / "replay.sqlite")
+    monkeypatch.setattr(app, "database", lambda: db)
+    assert (
+        app.review(VALID, {"reviewer": True, "district": "Budaun"}, db)["statusCode"]
+        == 200
+    )
+    monkeypatch.setitem(app.DOCS["bd24"], "sha256", "a" * 64)
+    result = app.handler(
+        {
+            "rawPath": "/api/family",
+            "requestContext": {"http": {"method": "POST"}},
+            "body": json.dumps(
+                {"id": "bd24", "day": VALID["start"], "grade": 9, "school": "regular"}
+            ),
+        },
+        None,
+    )
+    body = json.loads(result["body"])
+    assert body["notice"]["invalidated"] and body["notice"]["mode"] == "pending"
+    assert body["info"]["code"] == "choice"

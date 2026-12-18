@@ -65,7 +65,7 @@ def extract(body, local):
     if local:
         try:
             text = local_ocr(raw, kind)
-        except (Exception,) as exc:
+        except Exception as exc:
             raise ValueError(
                 "Local OCR unavailable or unreadable. Paste the claim instead."
             ) from exc
@@ -87,7 +87,7 @@ def extract(body, local):
         )
         text = response["output"]["message"]["content"][0]["text"][:650]
         origin = "Amazon Bedrock"
-    return dict(text=text, origin=origin, digest=digest)
+    return {"text": text, "origin": origin, "digest": digest}
 
 
 def speech(text):

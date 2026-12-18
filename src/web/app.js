@@ -22,6 +22,7 @@ const modes = {
 };
 const names = { Budaun: "बदायूँ", "Kanpur Nagar": "कानपुर नगर" };
 const evidence = {
+  overlap: "Two archived orders cover this date. Resolve the overlap before sharing.",
   holiday: "Clause 1 grants this class a holiday on this date.",
   outside:
     "The order does not cover this date. Ask the school. No opening or closure is implied.",
@@ -331,7 +332,7 @@ async function family(poll = false) {
         "h3",
         info.code === "holiday"
           ? "Holiday confirmed"
-          : ["outside", "exception"].includes(info.code)
+          : ["outside", "exception", "overlap"].includes(info.code)
             ? "Separate confirmation needed"
             : info.code === "online"
               ? "Online · demo schedule"
@@ -469,6 +470,8 @@ $("import").onclick = () => {
       button = $("parse"),
       msg = $("warning");
     button.disabled = true;
+    e.target.disabled = true;
+    $("matchOrder")?.remove();
     box.value = "";
     origin.textContent = "Reading file…";
     msg.textContent = "";
@@ -486,6 +489,7 @@ $("import").onclick = () => {
         origin.textContent =
           "Exact SHA-256 match to an archived PDF. The draft still needs review.";
         let btn = node("button", "Open matching order");
+        btn.id = "matchOrder";
         btn.onclick = () => {
           $("doc").value = r.match;
           $("modal").close();
@@ -501,7 +505,9 @@ $("import").onclick = () => {
       origin.textContent = "";
       msg.textContent = e.message;
     } finally {
-      button.disabled = false;
+      e.target.disabled = false;
+      button.disabled = !box.value.trim();
+      box.oninput = () => { button.disabled = !box.value.trim(); };
     }
   };
 };

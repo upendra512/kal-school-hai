@@ -8,8 +8,10 @@ from pathlib import Path
 import cedarpy
 
 BASE = Path(__file__).parent
-DOCS = {d["id"]: d for d in json.loads((BASE / "orders.json").read_text())}
-RULE = (BASE / "review.cedar").read_text()
+DOCS = {
+    d["id"]: d for d in json.loads((BASE / "orders.json").read_text(encoding="utf8"))
+}
+RULE = (BASE / "review.cedar").read_text(encoding="utf8")
 POLICY = cedarpy.PolicySet.from_str(RULE)
 MODES = {
     "hours": ["campus"],
@@ -19,7 +21,7 @@ MODES = {
 NAMES = {"Budaun": "बदायूँ", "Kanpur Nagar": "कानपुर नगर"}
 PATTERN = re.compile(
     r"(Budaun|Kanpur Nagar|बदायूँ|बदायूं|कानपुर नगर)[,।:\s]+(?:classes?|कक्षा)\s*(\d{1,2})\s*(?:to|से|–|-)\s*(\d{1,2})\s*(?:तक)?[,।:\s]+(\d{1,2})(?:\s*(and|to|से|व|और|–|-)\s*(\d{1,2}))?\s+(?:jan(?:uary)?|जनवरी)\s+(\d{4})\s*(?:को|तक)?\s*(?:holiday|closed|छुट्टी|अवकाश)(?: है)?[।.!]?",
-    re.I,
+    re.IGNORECASE,
 )
 DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
@@ -60,14 +62,14 @@ def parse(text):
     area, low, high, first, op, last, year = m.groups()
     area = "Budaun" if area.lower() in ("budaun", "बदायूँ", "बदायूं") else "Kanpur Nagar"
     day = lambda n: date(int(year), 1, int(n)).isoformat()
-    return dict(
-        district=area,
-        low=int(low),
-        high=int(high),
-        start=day(first),
-        end=day(last or first),
-        kind="pair" if (op or "").lower() in ("and", "व", "और") else "range",
-    )
+    return {
+        "district": area,
+        "low": int(low),
+        "high": int(high),
+        "start": day(first),
+        "end": day(last or first),
+        "kind": "pair" if (op or "").lower() in ("and", "व", "और") else "range",
+    }
 
 
 def status(doc, district, school, grade, day):
@@ -75,6 +77,14 @@ def status(doc, district, school, grade, day):
         return "district"
     if day not in doc["dates"]:
         return "outside"
+    # Never silently pick a winner when two active records overlap.
+    if any(
+        other["id"] != doc["id"]
+        and other["district"] == district
+        and day in other["dates"]
+        for other in DOCS.values()
+    ):
+        return "overlap"
     if doc["senior"] == "prefer" and school == "council":
         return "exception"
     return "holiday" if grade <= 8 else doc["senior"]
@@ -100,14 +110,14 @@ def evaluate(data):
     ]
     total = len(days) * len(cells)
     ok = sum(row.count("holiday") for row in cells)
-    return dict(
-        cells=cells,
-        days=days,
-        total=total,
-        supported=ok,
-        unsupported=total - ok,
-        exact=low == 1 and high == 8 and days == doc["dates"] and ok == total,
-    )
+    return {
+        "cells": cells,
+        "days": days,
+        "total": total,
+        "supported": ok,
+        "unsupported": total - ok,
+        "exact": low == 1 and high == 8 and days == doc["dates"] and ok == total,
+    }
 
 
 def permission(doc, actor, context):
@@ -120,8 +130,8 @@ def permission(doc, actor, context):
         "context": context,
     }
     entities = [
-        dict(uid=user, attrs=actor, parents=[]),
-        dict(uid=obj, attrs={"district": doc["district"]}, parents=[]),
+        {"uid": user, "attrs": actor, "parents": []},
+        {"uid": obj, "attrs": {"district": doc["district"]}, "parents": []},
     ]
     decision = cedarpy.is_authorized(req, POLICY, entities)
     if decision.diagnostics.errors:
@@ -143,6 +153,10 @@ def family(doc, day, grade, school, mode):
         result = mode
     messages = {
         "holiday": ("Holiday under clause 1.", "बिंदु 1 के अनुसार अवकाश था।"),
+        "overlap": (
+            "Two archived orders cover this date. Check with the school.",
+            "इस तारीख के लिए दो आदेश हैं। स्कूल से पुष्टि करें।",
+        ),
         "outside": (
             "This date is outside this order. Ask the school.",
             "यह तारीख आदेश में नहीं है। स्कूल से पुष्टि करें।",
@@ -177,10 +191,10 @@ def family(doc, day, grade, school, mode):
         ),
     }
     en, hi = messages[result]
-    return dict(
-        code=result,
-        grade=grade,
-        day=day,
-        en=f"Archive • {doc['district']} • {day} • Class {grade}. {en}",
-        hi=f"पुराना आदेश • {NAMES[doc['district']]} • {day} • कक्षा {grade}। {hi}",
-    )
+    return {
+        "code": result,
+        "grade": grade,
+        "day": day,
+        "en": f"Archive • {doc['district']} • {day} • Class {grade}. {en}",
+        "hi": f"पुराना आदेश • {NAMES[doc['district']]} • {day} • कक्षा {grade}। {hi}",
+    }
