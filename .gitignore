@@ -11,3 +11,5 @@ node_modules/
 *.key
 *.mp4
 originals/
+
+samconfig.toml
