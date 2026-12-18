@@ -6,13 +6,13 @@ import pytest
 import app
 
 DOC = app.order("bd24")
-BODY = dict(
-    id="bd24",
-    day=DOC["dates"][0],
-    school="regular",
-    grades=[6, 10],
-    sha256=DOC["sha256"],
-)
+BODY = {
+    "id": "bd24",
+    "day": DOC["dates"][0],
+    "school": "regular",
+    "grades": [6, 10],
+    "sha256": DOC["sha256"],
+}
 
 
 def fetch(monkeypatch, data, **changes):

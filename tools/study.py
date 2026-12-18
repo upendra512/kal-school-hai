@@ -2,8 +2,8 @@
 
 import json
 import sys
-from statistics import median
 from pathlib import Path
+from statistics import median
 from uuid import UUID
 
 

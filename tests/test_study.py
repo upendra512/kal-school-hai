@@ -2,21 +2,22 @@ import json
 import sys
 from pathlib import Path
 from uuid import uuid4
+
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from study import summarize  # noqa: E402
+from study import summarize
 
 
 def test_synthetic_only(tmp_path):
-    record = dict(
-        id=str(uuid4()),
-        language="hi",
-        arm="A",
-        role="teacher",
-        protocol=1,
-        rows=[
-            dict(task=t, format=f, answer=a, ms=ms)
+    record = {
+        "id": str(uuid4()),
+        "language": "hi",
+        "arm": "A",
+        "role": "teacher",
+        "protocol": 1,
+        "rows": [
+            {"task": t, "format": f, "answer": a, "ms": ms}
             for t, f, a, ms in [
                 (0, "plain", "yes", 1),
                 (3, "card", "unsure", 2),
@@ -26,7 +27,7 @@ def test_synthetic_only(tmp_path):
                 (5, "card", "unknown", 6),
             ]
         ],
-    )
+    }
     p = tmp_path / "synthetic.json"
     p.write_text(json.dumps(record))
     assert summarize([p])["card"] == {
