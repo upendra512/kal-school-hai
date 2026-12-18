@@ -1,0 +1,12 @@
+.env*
+.venv/
+.aws-sam/
+*.sqlite*
+__pycache__/
+.pytest_cache/
+*.pyc
+.aws/
+node_modules/
+*.pem
+*.key
+*.mp4
