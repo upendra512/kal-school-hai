@@ -109,6 +109,15 @@ function highlight(g, d, status, el) {
     node("b", "Class " + g + "  /  " + format(d)),
     node("p", evidence[status]),
   );
+  if (["overlap", "district"].includes(status)) return;
+  const part = status === "outside" ? "holiday" : status;
+  const quote = node("q", doc.evidence[part] || doc.evidence.senior);
+  quote.lang = "hi";
+  const pdf = node("a", " View page 1 ↗");
+  pdf.href = doc.url + "#page=1";
+  pdf.target = "_blank";
+  pdf.rel = "noopener noreferrer";
+  $("evidence").append(quote, pdf);
 }
 function drawMatrix(p, r) {
   $("stamp").className = "badge" + (r.exact ? " good" : "");

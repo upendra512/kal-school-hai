@@ -9,7 +9,11 @@
     ],
     "senior": "choice",
     "url": "https://cdn.s3waas.gov.in/s36c9882bbac1c7093bd25041881277658/uploads/2024/01/2024012337.pdf",
-    "sha256": "a23fb34ed1a403b539d5f81361ef6f64d04a35b139aa576829425ee9059f400e"
+    "sha256": "a23fb34ed1a403b539d5f81361ef6f64d04a35b139aa576829425ee9059f400e",
+    "evidence": {
+      "holiday": "दिनांक 24-01-2024 व दिनांक 27-01-2024 का अवकाश घोषित किया जाता है।",
+      "senior": "संचालन ऑनलाइन माध्यम से किया जा सकता है"
+    }
   },
   {
     "id": "bd20",
@@ -20,7 +24,11 @@
     ],
     "senior": "hours",
     "url": "https://cdn.s3waas.gov.in/s36c9882bbac1c7093bd25041881277658/uploads/2024/01/2024011972.pdf",
-    "sha256": "d88f030ee354c7a40e699d7fa312320d03b7e1b1c5d8270c99fabc2e6936e1e0"
+    "sha256": "d88f030ee354c7a40e699d7fa312320d03b7e1b1c5d8270c99fabc2e6936e1e0",
+    "evidence": {
+      "holiday": "दिनांक 20-01-2024 का अवकाश घोषित किया जाता है।",
+      "senior": "प्रातः 10:00 बजे से अपराह्न 03:00 बजे के मध्य ही किया जाएगा।"
+    }
   },
   {
     "id": "kn07",
@@ -35,7 +43,12 @@
     ],
     "senior": "prefer",
     "url": "https://cdn.s3waas.gov.in/s31700002963a49da13542e0726b7bb758/uploads/2025/01/2025010782.pdf",
-    "sha256": "fbbbdda1ff6dd2b76a5fbabc564edef94dde5f8f1f9a3a2d596c3accbbe45396"
+    "sha256": "fbbbdda1ff6dd2b76a5fbabc564edef94dde5f8f1f9a3a2d596c3accbbe45396",
+    "evidence": {
+      "holiday": "07 जनवरी 2025 से दिनांक 11 जनवरी 2025 तक अवकाश रहेगा।",
+      "senior": "जिन विद्यालयों में अवकाश घोषित नहीं है",
+      "exception": "परिषदीय विद्यालयों के लिए"
+    }
   },
   {
     "id": "kn13",
@@ -46,6 +59,11 @@
     ],
     "senior": "prefer",
     "url": "https://cdn.s3waas.gov.in/s31700002963a49da13542e0726b7bb758/uploads/2025/01/2025011321.pdf",
-    "sha256": "dd1def2f181319d87c3f41f2785b74f7cc25424003785ede468af333c544e2c1"
+    "sha256": "dd1def2f181319d87c3f41f2785b74f7cc25424003785ede468af333c544e2c1",
+    "evidence": {
+      "holiday": "दिनांक 13 जनवरी 2025 को अवकाश रहेगा।",
+      "senior": "जिन विद्यालयों में अवकाश घोषित नहीं है",
+      "exception": "परिषदीय विद्यालयों के लिए"
+    }
   }
 ]
