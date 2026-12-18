@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kal School Hai? · Cold-wave notices</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg width="42" viewBox="0 0 48 48" aria-hidden="true">
+            <rect width="48" height="48" rx="13" fill="#273b99" />
+            <path
+              fill="#ffca61"
+              d="M12 29h24l-4-5v-5a8 8 0 0 0-16 0v5zm8 3a4 4 0 0 0 8 0"
+            />
+            <path
+              stroke="white"
+              stroke-linecap="round"
+              stroke-width="2"
+              fill="none"
+              d="M11 13l-3-3m29 3 3-3M9 19H5m34 0h4"
+            /></svg
+          >Kal School Hai?
+        </div>
+        <div id="tabs">
+          <button id="schoolTab" class="active">Check a notice</button
+          ><button id="familyTab">Family view</button>
+        </div>
+        <button id="tech" class="subtle">How it works ↗︎</button>
+      </nav>
+    </header>
+    <main>
+      <div class="mast">
+        <div>
+          <div class="eyebrow">
+            UTTAR PRADESH &nbsp; / &nbsp; COLD-WAVE ARCHIVE
+          </div>
+          <h1 id="title">Check before you share.</h1>
+          <p id="subtitle">
+            Compare a holiday message with a district order, class by class.
+          </p>
+        </div>
+        <svg class="school" viewBox="0 0 360 130" aria-hidden="true">
+          <circle fill="#ffd265" cx="270" cy="60" r="50" />
+          <path d="M11 105Q84 51 158 83T348 78V122H11" fill="#d5defa" />
+          <g fill="#899ae0">
+            <path d="M39 115V78h209v37h-209M260 115V67h20v48z" />
+            <path d="M88 54h127v58H88z" />
+          </g>
+          <g fill="#263a8a">
+            <path d="M35 79l12-17h199l12 17M86 57l12-17h110l12 17" />
+            <path d="M128 48h49v70h-49z" />
+          </g>
+          <path
+            fill="#fcf2d8"
+            d="M127 120V50l25-19 26 19v70zm-82-2V81h80v37zm135 0V81h66v37z"
+          />
+          <path
+            d="M122 52l30-24 31 24m-31-23V7M15 119h325"
+            fill="none"
+            stroke="#233679"
+            stroke-width="4"
+          />
+          <path d="M154 7l24 6-24 8" fill="#ec6942" />
+          <path d="M140 119V93a12 12 0 0 1 24 0v26" fill="#344ea6" />
+          <circle
+            cx="152"
+            cy="59"
+            r="11"
+            fill="#ffcb6c"
+            stroke="#27387b"
+            stroke-width="3"
+          />
+          <path d="M152 52v8h6" fill="none" stroke="#25397b" stroke-width="2" />
+          <path
+            stroke="#667bc5"
+            stroke-width="9"
+            d="M57 92v15m16-15v15m16-15v15m16-15v15m88-15v15m16-15v15m16-15v15"
+          />
+          <g fill="#4b8d7a">
+            <path d="M276 109l21-57 24 57zm-266 0 17-49 16 49z" />
+          </g>
+          <path d="M297 89v30M27 95v23" stroke="#24336a" stroke-width="4" />
+          <path
+            d="M29 38q7-7 14 0 7-7 14 0M68 22q5-5 10 0 5-5 10 0"
+            stroke="#4155a4"
+            stroke-width="2"
+            fill="none"
+          />
+        </svg>
+      </div>
+      <div class="source">
+        <div>
+          <span class="dot"></span><b>Historical replay</b
+          ><span class="hide"> · No current school advice</span>
+        </div>
+        <select id="doc" aria-label="Official order"></select
+        ><select id="type" aria-label="School type">
+          <option value="regular">Non-council school</option>
+          <option value="council">Council school</option></select
+        ><a id="pdf" target="_blank" rel="noopener">Original PDF ↗︎</a>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div id="editor" class="grid">
+        <section>
+          <div class="row">
+            <h2>Holiday claim</h2>
+            <button class="link" id="import">Paste or upload ↑</button>
+          </div>
+          <div class="paper">
+            <div class="label">
+              DRAFT &nbsp; / &nbsp; <span id="district"></span>
+            </div>
+            <p id="hindi" lang="hi"></p>
+            <p id="english"></p>
+          </div>
+          <div class="form">
+            <label>From class<select id="low"></select></label
+            ><label>Through class<select id="high"></select></label>
+            <label>First date<input type="date" id="start" /></label
+            ><label>Last date<input type="date" id="end" /></label>
+          </div>
+          <div class="switch">
+            <button data-kind="range">All days between</button
+            ><button data-kind="pair">Named dates only</button>
+          </div>
+          <div class="buttons">
+            <button class="primary" id="fix">Match the order</button
+            ><button id="reset">Reset draft</button>
+          </div>
+        </section>
+        <section id="result">
+          <div class="row">
+            <h2>Evidence check</h2>
+            <span id="stamp" class="badge"></span>
+          </div>
+          <div id="stat" aria-live="polite"></div>
+          <div id="summary"></div>
+          <div class="scroll"><div id="matrix"></div></div>
+          <div class="legend">
+            <span>✓ Holiday</span><span>◇ Check school</span
+            ><span>– No evidence</span>
+          </div>
+          <div id="evidence"></div>
+        </section>
+      </div>
+      <section id="review">
+        <div>
+          <div class="eyebrow">
+            AWS CEDAR &nbsp; / &nbsp; <span id="version"></span>
+          </div>
+          <h2>School approval</h2>
+          <p class="minor">
+            Only a reviewed notice covering the exact holiday dates and classes
+            can be published in this replay.
+          </p>
+        </div>
+        <div>
+          <div class="row">
+            <select id="role" aria-label="Demo identity">
+              <option value="reviewer">Demo reviewer</option>
+              <option value="viewer">Demo viewer</option></select
+            ><button id="login" hidden>Staff login</button
+            ><select id="mode" aria-label="Senior classes"></select>
+          </div>
+          <label class="tick"
+            ><input id="verified" type="checkbox" />I checked the dates, classes
+            and school type against the PDF.</label
+          >
+        </div>
+        <button id="publish" class="primary">Review & publish</button>
+        <div id="decision" hidden role="status"></div>
+      </section>
+      <section id="family" hidden>
+        <div class="row">
+          <h2>Family bulletin</h2>
+          <button id="copy">Copy family link</button>
+        </div>
+        <div class="familyFields">
+          <label>Date<input type="date" id="day" /></label
+          ><label>First child<select id="child1"></select></label
+          ><label>Second child<select id="child2"></select></label>
+        </div>
+        <div id="cards" class="grid"></div>
+        <p id="familyStatus" role="status"></p>
+        <details>
+          <summary>Revision history</summary>
+          <div id="history"></div>
+        </details>
+      </section>
+      <footer>
+        <span id="system"></span
+        ><span>Archive only · No student names or phone numbers needed</span>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="detail"></div>
+      <div id="warning" role="status"></div>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
