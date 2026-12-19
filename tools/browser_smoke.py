@@ -1,4 +1,4 @@
-"""Run against a fresh local demo on port 8787. Writes two example revisions."""
+"""Run against a fresh local demo on port 8787. Writes two example schedules and withdraws the last one."""
 
 import os
 from pathlib import Path
@@ -27,6 +27,23 @@ with sync_playwright() as pl:
         page.get_by_text("Open matching order").click()
         check("#version", "Revision 0")
         click("#import")
+    previous = page.input_value("#text")
+    page.fill(
+        "#text", "Kanpur Nagar classes 1 to 8 24 January 2026 holiday except exams"
+    )
+    click("#inspect")
+    check("#fields", "District differs")
+    check("#fields", "Different year")
+    page.locator("#fields button").first.click()
+    assert (
+        page.evaluate(
+            "window.getSelection().toString() || document.getElementById('text').value.slice(document.getElementById('text').selectionStart,document.getElementById('text').selectionEnd)"
+        )
+        == "Kanpur Nagar"
+    )
+    click("#parse")
+    check("#warning", "No draft applied")
+    page.fill("#text", previous)
     click("#parse")
     page.wait_for_selector("#modal", state="hidden")
     check("#stat", "32 of 48")
@@ -37,6 +54,9 @@ with sync_playwright() as pl:
     check("#stat", "8 of 24")
     click("#fix")
     check("#stat", "0 of 16")
+    click("#corrected")
+    assert "24 Jan 2024 and 27 Jan 2024" in page.input_value("#shareText")
+    click("#close")
     stale = browser.new_page()
     stale.goto(root)
     expect(stale.locator("#version")).to_contain_text("Revision 0")
@@ -67,6 +87,14 @@ with sync_playwright() as pl:
     check("#stamp", "Matches order")
     publish("campus", 2)
     expect(family.locator("#cards")).to_contain_text("On campus", timeout=13000)
+    page.once("dialog", lambda popup: popup.accept())
+    publish("withdrawn", 3)
+    expect(family.locator("#familyStatus")).to_contain_text("withdrawn", timeout=13000)
+    expect(family.locator("#cards")).to_contain_text("Check the timetable")
+    click("#audit")
+    check("#auditLog", "Revision 3")
+    check("#auditLog", "Reviewer demo")
+    click("#close")
     family.close()
     page.select_option("#doc", "kn07")
     check("#version", "Revision 0")
