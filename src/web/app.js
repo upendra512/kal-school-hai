@@ -493,7 +493,19 @@ $("import").onclick = () => {
     : boot.bedrock
       ? "Reviewer only · unmatched files go to Amazon Bedrock"
       : "Reviewer only · exact PDF matching";
-  let clipped = false,
+  if (boot.textract) {
+    const label = node(
+      "label",
+      "Use Amazon Textract for a public English notice (one page).",
+    );
+    const tick = node("input", "");
+    tick.type = "checkbox";
+    tick.id = "textract";
+    label.prepend(tick);
+    $("file").before(label);
+  }
+  let uncertain = false,
+    clipped = false,
     epoch = 0,
     previewUrl;
   const input = $("text"),
@@ -516,6 +528,7 @@ $("import").onclick = () => {
       id: doc.id,
       text: input.value,
       truncated: clipped,
+      uncertain,
     });
     if (ticket !== epoch || input !== $("text")) return;
     fields.replaceChildren(node("strong", "Unverified · compare with the PDF"));
@@ -524,6 +537,8 @@ $("import").onclick = () => {
       district_mismatch: "District differs from the selected order.",
       check_dates: "Check dates against the order. Some are outside its scope.",
       manual_review: "Enter the facts manually after reading the original.",
+      uncertain_ocr:
+        "Handwriting or low-confidence reading. Use manual review.",
       incomplete_text: "Incomplete transcription. Use the original document.",
       exception_or_correction:
         "Possible exception or correction. Read the entire notice.",
@@ -569,7 +584,7 @@ $("import").onclick = () => {
       button = $("parse"),
       msg = $("warning");
     ++epoch;
-    clipped = false;
+    clipped = uncertain = false;
     fields.replaceChildren();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     preview.hidden = true;
@@ -593,7 +608,11 @@ $("import").onclick = () => {
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      const r = await api("extract", { file: raw }, true);
+      const r = await api(
+        "extract",
+        { file: raw, reader: $("textract")?.checked ? "textract" : "default" },
+        true,
+      );
       if (input !== $("text") || !$("modal").open) return;
       if (r.match) {
         origin.textContent =
@@ -609,6 +628,7 @@ $("import").onclick = () => {
       } else {
         box.value = r.text;
         clipped = r.truncated;
+        uncertain = r.uncertain;
         await inspect();
         origin.textContent =
           r.origin + " · Unverified text. Correct any reading errors.";

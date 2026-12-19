@@ -12,7 +12,9 @@ GRADES = re.compile(
     r"(?:classes|class|कक्षा)\s*[:.]?\s*(\d{1,2})\s*(?:to|through|से|[-–—])\s*(\d{1,2})(?!\d)",
     re.IGNORECASE,
 )
-TIMES = re.compile(r"(?<!\d)(?:[01]?\d|2[0-3])[:.]\d{2}(?:\s*[ap]\.?m\.?)?(?!\d)", re.IGNORECASE)
+TIMES = re.compile(
+    r"(?<!\d)(?:[01]?\d|2[0-3])[:.]\d{2}(?:\s*[ap]\.?m\.?)?(?!\d)", re.IGNORECASE
+)
 DATES = re.compile(r"(?<!\d)(\d{1,2})\s*([./-])\s*(\d{1,2})\s*\2\s*(20\d\d)(?!\d)")
 NAMED = re.compile(
     r"(?<!\d)(\d{1,2})(?:\s*(and|व|और|to|through|से|[-–—])\s*(\d{1,2}))?\s+(jan(?:uary)?|जनवरी|dec(?:ember)?|दिसंबर|दिसम्बर)\s*,?\s*(20\d\d)(?!\d)",
@@ -24,7 +26,7 @@ RISK = re.compile(
 )
 
 
-def inspect(text, source, truncated=False):
+def inspect(text, source, truncated=False, uncertain=False):
     require(
         isinstance(text, str) and 0 < len(text.strip()) <= 6000,
         "Use 1 to 6000 characters.",
@@ -93,6 +95,8 @@ def inspect(text, source, truncated=False):
             flag("multiple_" + label.lower())
     if RISK.search(raw):
         flag("exception_or_correction")
+    if uncertain:
+        flag("uncertain_ocr")
     if truncated:
         flag("incomplete_text")
     if any(day[:4] != doc["dates"][0][:4] for day in dates):
@@ -100,7 +104,7 @@ def inspect(text, source, truncated=False):
     if dates - set(doc["dates"]):
         flag("check_dates")
     candidate = None
-    if not truncated and not RISK.search(raw):
+    if not truncated and not uncertain and not RISK.search(raw):
         try:
             p = parse(raw)
             expand(p["start"], p["end"], p["kind"])

@@ -209,3 +209,50 @@ def test_stale_audio_fails_before_synthesis(monkeypatch):
     )
     assert result["statusCode"] == 409
     speak.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "confidence,kind,unsafe",
+    [(99, "PRINTED", False), (75, "PRINTED", True), (99, "HANDWRITING", True)],
+)
+def test_textract_opt_in_and_unverified_candidates(
+    monkeypatch, confidence, kind, unsafe
+):
+    api = client("textract")
+    monkeypatch.setattr(media.boto3, "client", lambda service: api)
+    raw = b"%PDF-1.5 test"
+    req = {"reader": "textract", "file": base64.b64encode(raw).decode()}
+    monkeypatch.delenv("TEXTRACT", raising=False)
+    with pytest.raises(ValueError):
+        media.extract(req, False)
+    monkeypatch.setenv("TEXTRACT", "true")
+    with Stubber(api) as stub:
+        stub.add_response(
+            "detect_document_text",
+            {
+                "Blocks": [
+                    {
+                        "BlockType": "LINE",
+                        "Text": "Budaun classes 1 to 8 24 and 27 January 2024 holiday",
+                        "Confidence": 99.0,
+                    },
+                    {
+                        "BlockType": "WORD",
+                        "Text": "24",
+                        "Confidence": confidence,
+                        "TextType": kind,
+                    },
+                ]
+            },
+            {"Document": {"Bytes": raw}},
+        )
+        output = media.extract(req, False)
+    assert output["uncertain"] is unsafe
+    event = {
+        "rawPath": "/api/inspect",
+        "requestContext": {"http": {"method": "POST"}},
+        "body": json.dumps({**output, "id": "bd24"}),
+    }
+    report = json.loads(app.handler(event, None)["body"])
+    assert not report["verified"]
+    assert (report["candidate"] is None) == unsafe

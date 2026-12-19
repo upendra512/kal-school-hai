@@ -196,6 +196,7 @@ def dispatch(event, local=False):
                 "client": os.getenv("CLIENT_ID", ""),
                 "region": os.getenv("AWS_REGION", "ap-south-1"),
                 "polly": not local and os.getenv("POLLY") == "true",
+                "textract": not local and os.getenv("TEXTRACT") == "true",
                 "bedrock": not local and bool(os.getenv("MODEL_ID")),
             },
         )
@@ -210,7 +211,12 @@ def dispatch(event, local=False):
     if path == "/api/inspect":
         return answer(
             200,
-            inspect(data.get("text"), data.get("id"), data.get("truncated") is True),
+            inspect(
+                data.get("text"),
+                data.get("id"),
+                data.get("truncated") is True,
+                data.get("uncertain") is True,
+            ),
         )
     if path == "/api/parse":
         parsed = parse(data.get("text"))

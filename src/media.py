@@ -62,6 +62,25 @@ def extract(body, local):
         if doc["sha256"] == digest:
             return {"match": doc["id"], "origin": "SHA-256", "digest": digest}
     kind = format_of(raw)
+    if body.get("reader") == "textract":
+        require(not local and os.getenv("TEXTRACT") == "true", "Textract disabled.")
+        result = boto3.client("textract").detect_document_text(Document={"Bytes": raw})
+        blocks = result.get("Blocks", [])
+        lines = [b for b in blocks if b["BlockType"] == "LINE"]
+        require(lines, "No readable lines. Inspect the original.")
+        text = "\n".join(b["Text"] for b in lines)
+        questionable = any(
+            b.get("Confidence", 0) < 90 or b.get("TextType") == "HANDWRITING"
+            for b in blocks
+            if b["BlockType"] in ("LINE", "WORD")
+        )
+        return {
+            "text": text[:6000],
+            "truncated": len(text) > 6000,
+            "uncertain": questionable,
+            "origin": "Amazon Textract",
+            "digest": digest,
+        }
     if local:
         try:
             text = local_ocr(raw, kind)

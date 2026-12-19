@@ -2,6 +2,10 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: Kal School Hai archive replay. Staff routes require Cognito ID tokens.
 Parameters:
+  EnableTextract:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
   EnableDelivery:
     Type: String
     Default: 'false'
@@ -17,6 +21,7 @@ Parameters:
     Default: 'false'
     AllowedValues: ['true', 'false']
 Conditions:
+  WithTextract: !Equals [!Ref EnableTextract, 'true']
   WithDelivery: !Equals [!Ref EnableDelivery, 'true']
   WithModel: !Not [!Equals [!Ref ModelId, '']]
   WithSpeech: !Equals [!Ref EnableSpeech, 'true']
@@ -207,6 +212,7 @@ Resources:
           CLIENT_ID: !Ref StaffClient
           MODEL_ID: !Ref ModelId
           BULLETINS: !If [WithDelivery, !Ref Bulletins, '']
+          TEXTRACT: !Ref EnableTextract
           POLLY: !Ref EnableSpeech
       Policies:
         - Statement:
@@ -227,6 +233,12 @@ Resources:
               - Effect: Allow
                 Action: bedrock:InvokeModel
                 Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
+              - !Ref AWS::NoValue
+            - !If
+              - WithTextract
+              - Effect: Allow
+                Action: textract:DetectDocumentText
+                Resource: '*'
               - !Ref AWS::NoValue
             - !If
               - WithSpeech
