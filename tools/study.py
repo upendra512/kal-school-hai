@@ -12,9 +12,18 @@ def summarize(files):
     results = []
     for path in files:
         item = json.loads(Path(path).read_text(encoding="utf8"))
+        fields = {"protocol", "id", "arm", "role", "language", "rows"}
+        if item.get("protocol") == 2:
+            fields.update({"rating", "again"})
+            score = item.get("rating")
+            if (
+                score is not None and (type(score) is not int or not 1 <= score <= 5)
+            ) or item.get("again") not in (None, "yes", "no", "maybe"):
+                raise ValueError("Invalid feedback")
         if (
-            set(item) != {"protocol", "id", "arm", "role", "language", "rows"}
-            or item["protocol"] != 1
+            set(item) != fields
+            or type(item["protocol"]) is not int
+            or item["protocol"] not in (1, 2)
         ):
             raise ValueError("Unknown study file")
         sid = UUID(item["id"])
@@ -22,7 +31,7 @@ def summarize(files):
             raise ValueError("Duplicate response")
         people.add(sid)
         if (
-            item["role"] not in ("parent", "teacher")
+            item["role"] not in ("parent", "teacher", "administrator")
             or item["language"] not in ("hi", "en")
             or item["arm"] not in list("ABCD")
             or len(item["rows"]) != 6
@@ -46,7 +55,7 @@ def summarize(files):
         "participants": len(people),
         "roles": {
             role: sum(p["role"] == role for p in results)
-            for role in ["parent", "teacher"]
+            for role in ["parent", "teacher", "administrator"]
         },
     }
     for mode in ("plain", "card"):
@@ -62,6 +71,14 @@ def summarize(files):
             ),
             "unsure": sum(r["answer"] == "unsure" for r in rows),
         }
+    ratings = [r["rating"] for r in results if r.get("rating") is not None]
+    intent = [r["again"] for r in results if r.get("again")]
+    report["feedback"] = {
+        "ratings": len(ratings),
+        "mean": round(sum(ratings) / len(ratings), 2) if ratings else None,
+        "would_reuse": {i: intent.count(i) for i in ("yes", "no", "maybe")},
+    }
+    report["arms"] = {a: sum(p["arm"] == a for p in results) for a in "ABCD"}
     return report
 
 

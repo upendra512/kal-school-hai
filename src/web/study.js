@@ -31,8 +31,8 @@ $("study").onclick = () => {
     node(
       "p",
       t(
-        "Participation is voluntary. Role, language, answers and elapsed times stay in memory. Closing discards them. You decide whether to download and share an anonymous file.",
-        "भाग लेना आपकी मर्ज़ी है। भूमिका, भाषा, उत्तर और समय इस पेज तक सीमित हैं। बंद करने पर ये मिट जाएँगे। फ़ाइल डाउनलोड करना और साझा करना आपकी मर्ज़ी है।",
+        "Participation is voluntary. Role, language, answers, optional feedback and elapsed times stay in memory. Closing discards them. You decide whether to download and share an anonymous file.",
+        "भाग लेना आपकी मर्ज़ी है। भूमिका, भाषा, उत्तर, वैकल्पिक प्रतिक्रिया और समय इस पेज तक सीमित हैं। बंद करने पर ये मिट जाएँगे। फ़ाइल डाउनलोड करना और साझा करना आपकी मर्ज़ी है।",
       ),
     ),
   );
@@ -48,12 +48,18 @@ $("study").onclick = () => {
       t("I consent and will participate as a", "मेरी सहमति है। मेरी भूमिका"),
     ),
   );
-  for (const role of ["parent", "teacher"])
+  for (const role of ["parent", "teacher", "administrator"])
     action(
-      role === "parent" ? t("Parent", "अभिभावक") : t("Teacher", "शिक्षक"),
+      role === "parent"
+        ? t("Parent", "अभिभावक")
+        : role === "teacher"
+          ? t("Teacher", "शिक्षक")
+          : t("School administrator", "विद्यालय प्रशासक"),
       () => {
         session = {
-          protocol: 1,
+          protocol: 2,
+          rating: null,
+          again: null,
           role,
           id: crypto.randomUUID(),
           language: hi ? "hi" : "en",
@@ -78,6 +84,32 @@ function next() {
         ),
       ),
     );
+    for (const [field, question, options] of [
+      [
+        "rating",
+        t("Usefulness · 1 low, 5 high", "उपयोगिता · 1 कम, 5 अधिक"),
+        ["1", "2", "3", "4", "5"],
+      ],
+      [
+        "again",
+        t("Would you use it again?", "दोबारा उपयोग करेंगे?"),
+        [t("Yes", "हाँ"), t("No", "नहीं"), t("Maybe", "शायद")],
+      ],
+    ]) {
+      const label = node("label", question),
+        choice = node("select", "");
+      choice.add(new Option(t("Optional", "वैकल्पिक"), ""));
+      options.forEach((name, i) => choice.add(new Option(name, i + 1)));
+      choice.onchange = () => {
+        session[field] = choice.value
+          ? field === "rating"
+            ? +choice.value
+            : ["yes", "no", "maybe"][+choice.value - 1]
+          : null;
+      };
+      label.append(choice);
+      panel.append(label);
+    }
     action(t("Save results", "उत्तर सहेजें"), () => {
       const a = node("a", "");
       a.href = URL.createObjectURL(

@@ -33,7 +33,8 @@ def build():
     )
     if 'src="/' in html or 'href="/home.' in html:
         raise ValueError("Unbundled dependency")
-    return html
+    # Remove indentation in this static template without changing strings.
+    return "\n".join(line.lstrip() for line in html.splitlines())
 
 
 if __name__ == "__main__":
