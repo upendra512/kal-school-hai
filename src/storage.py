@@ -4,6 +4,7 @@ import json
 import os
 import sqlite3
 from contextlib import closing
+from threading import Lock
 
 import boto3
 
@@ -65,7 +66,16 @@ class Store:
             return cur.rowcount == 1
 
 
+_bootstrap = Lock()
+
+
 def connect():
+    # The local HTTP server may race its first dashboard requests.
+    with _bootstrap:
+        return _connect()
+
+
+def _connect():
     endpoint = os.getenv("DDB_LOCAL")
     if endpoint:
         if endpoint != "http://127.0.0.1:8000":

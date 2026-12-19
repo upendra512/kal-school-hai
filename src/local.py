@@ -43,7 +43,10 @@ class Server(BaseHTTPRequestHandler):
             self.send_header(name, val)
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     do_GET = do_POST = respond
 
