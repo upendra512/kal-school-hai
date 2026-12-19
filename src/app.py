@@ -55,7 +55,7 @@ def answer(code, value, mime="application/json"):
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
             "Referrer-Policy": "no-referrer",
-            "Content-Security-Policy": f"default-src 'self'; connect-src 'self' https://cognito-idp.{region}.amazonaws.com; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+            "Content-Security-Policy": f"default-src 'self'; connect-src 'self' https://cognito-idp.{region}.amazonaws.com; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
         },
         "body": value,
         "isBase64Encoded": binary,

@@ -458,7 +458,7 @@ $("publish").onclick = async () => {
 $("import").onclick = () => {
   modal(
     "Check a forward",
-    '<p>Use a public notice without personal data. Files are read for this request only. Compare the extracted fields before approval.</p><input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png"><p id="origin" class="minor"></p><textarea id="text" aria-label="Holiday message"></textarea><p class="minor">Use one holiday statement. Include district, class range, January dates and year. For complex text, set the fields manually.</p><button class="primary" id="parse">Compare this message</button>',
+    '<p>Use a public notice without personal data. Files are read for this request only. Compare the extracted fields before approval.</p><input id="file" type="file" accept=".pdf,.jpg,.jpeg,.png"><p id="origin" class="minor"></p><div class="compare"><div><img hidden id="preview" alt="Uploaded public notice"><textarea id="text" maxlength="6000" aria-label="Holiday message"></textarea></div><div id="fields" aria-live="polite">Inspect a public notice to see its dates, district, times and class ranges with the original words.</div></div><p class="minor">Ambiguous or incomplete notices require manual review. Only a supported single January statement can fill a draft.</p><button id="inspect">Inspect fields</button> <button class="primary" id="parse">Compare this message</button>',
   );
   $("text").value = "बदायूँ कक्षा 1 से 12 तक 24 से 27 जनवरी 2024 तक छुट्टी।";
   $("origin").textContent = boot.local
@@ -466,15 +466,70 @@ $("import").onclick = () => {
     : boot.bedrock
       ? "Reviewer only · unmatched files go to Amazon Bedrock"
       : "Reviewer only · exact PDF matching";
+  let clipped = false,
+    epoch = 0,
+    previewUrl;
+  const input = $("text"),
+    fields = $("fields"),
+    preview = $("preview"),
+    run = $("inspect");
+  $("modal").onclose = () => {
+    ++epoch;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  };
+  input.oninput = () => {
+    epoch++;
+    fields.replaceChildren();
+    $("warning").textContent = "";
+    $("parse").disabled = !input.value.trim();
+  };
+  async function inspect() {
+    const ticket = ++epoch;
+    const result = await api("inspect", {
+      id: doc.id,
+      text: input.value,
+      truncated: clipped,
+    });
+    if (ticket !== epoch || input !== $("text")) return;
+    fields.replaceChildren(node("strong", "Unverified · compare with the PDF"));
+    const labels = {
+      year_mismatch: "Different year. An old order cannot confirm a new date.",
+      district_mismatch: "District differs from the selected order.",
+      check_dates: "Check dates against the order. Some are outside its scope.",
+      manual_review: "Enter the facts manually after reading the original.",
+      incomplete_text: "Incomplete transcription. Use the original document.",
+      exception_or_correction:
+        "Possible exception or correction. Read the entire notice.",
+    };
+    for (const code of result.flags)
+      fields.append(node("p", labels[code] || code.replaceAll("_", " ")));
+    for (const f of result.fields) {
+      const b = node("button", f.field + " · " + f.value);
+      b.append(node("q", f.quote));
+      b.onclick = () => {
+        const chars = Array.from(input.value);
+        input.focus();
+        input.setSelectionRange(
+          chars.slice(0, f.start).join("").length,
+          chars.slice(0, f.end).join("").length,
+        );
+      };
+      fields.append(b);
+    }
+    return result;
+  }
+  run.onclick = () =>
+    inspect().catch((e) => ($("warning").textContent = e.message));
   $("parse").onclick = async () => {
     try {
-      const p = await api("parse", {
-        id: doc.id,
-        school: school(),
-        text: val("text"),
-      });
+      const result = await inspect();
+      if (!result?.candidate) {
+        $("warning").textContent =
+          "No draft applied. Review flagged fields first.";
+        return;
+      }
       $("modal").close();
-      await setDraft(p);
+      await setDraft(result.candidate);
     } catch (e) {
       $("warning").textContent = e.message;
     }
@@ -486,7 +541,12 @@ $("import").onclick = () => {
       origin = $("origin"),
       button = $("parse"),
       msg = $("warning");
-    button.disabled = true;
+    ++epoch;
+    clipped = false;
+    fields.replaceChildren();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    preview.hidden = true;
+    button.disabled = run.disabled = input.disabled = true;
     e.target.disabled = true;
     $("matchOrder")?.remove();
     box.value = "";
@@ -495,6 +555,11 @@ $("import").onclick = () => {
     try {
       if (file.size > 2500000)
         throw Error("Choose a file smaller than 2.5 MB.");
+      if (["image/jpeg", "image/png"].includes(file.type)) {
+        previewUrl = URL.createObjectURL(file);
+        preview.src = previewUrl;
+        preview.hidden = false;
+      }
       const raw = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result.split(",")[1]);
@@ -502,6 +567,7 @@ $("import").onclick = () => {
         reader.readAsDataURL(file);
       });
       const r = await api("extract", { file: raw }, true);
+      if (input !== $("text") || !$("modal").open) return;
       if (r.match) {
         origin.textContent =
           "Exact SHA-256 match to an archived PDF. The draft still needs review.";
@@ -515,6 +581,8 @@ $("import").onclick = () => {
         origin.after(btn);
       } else {
         box.value = r.text;
+        clipped = r.truncated;
+        await inspect();
         origin.textContent =
           r.origin + " · Unverified text. Correct any reading errors.";
       }
@@ -522,11 +590,8 @@ $("import").onclick = () => {
       origin.textContent = "";
       msg.textContent = e.message;
     } finally {
-      e.target.disabled = false;
+      e.target.disabled = run.disabled = input.disabled = false;
       button.disabled = !box.value.trim();
-      box.oninput = () => {
-        button.disabled = !box.value.trim();
-      };
     }
   };
 };

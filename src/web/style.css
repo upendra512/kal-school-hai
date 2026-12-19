@@ -573,3 +573,13 @@ pre {
   #stat {font-size:16px}
   .row {flex-wrap:wrap}
 }
+
+#modal:has(#fields){width:min(92vw,880px);max-width:92vw}
+.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:12px 0}
+.compare textarea{width:100%;min-height:184px;resize:vertical}
+#preview{width:100%;max-height:240px;object-fit:contain}
+#fields{border:1px solid #ccd9f4;border-radius:14px;padding:14px;max-height:340px;overflow:auto;font-size:14px;background:#f5f8ff}
+#fields button{display:block;width:100%;text-align:left;margin-top:7px;white-space:normal;overflow-wrap:anywhere}
+#fields q{display:block;color:#485576;font-weight:400}
+#fields p{font-size:14px;color:#91431b;margin:6px 0}
+@media(max-width:650px){.compare{grid-template-columns:minmax(0,1fr)}#modal input[type=file]{max-width:100%}#fields{max-height:194px}}
