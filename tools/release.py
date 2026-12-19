@@ -59,7 +59,7 @@ def build(dependencies, destination):
             for name in files:
                 z.write(root / "src" / name, name)
         template = (root / "template.yaml").read_text(encoding="utf8")
-        assert template.count("CodeUri: src/") == 1
+        assert template.count("CodeUri: src/") == 2
         parts = {
             "template.yaml": template.replace(
                 "CodeUri: src/", "CodeUri: lambda.zip"

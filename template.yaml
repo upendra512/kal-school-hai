@@ -2,6 +2,11 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: Kal School Hai archive replay. Staff routes require Cognito ID tokens.
 Parameters:
+  EnableDelivery:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Optional internal revision ledger. Does not contact families.
   ModelId:
     Type: String
     Default: ''
@@ -12,6 +17,7 @@ Parameters:
     Default: 'false'
     AllowedValues: ['true', 'false']
 Conditions:
+  WithDelivery: !Equals [!Ref EnableDelivery, 'true']
   WithModel: !Not [!Equals [!Ref ModelId, '']]
   WithSpeech: !Equals [!Ref EnableSpeech, 'true']
 Resources:
@@ -50,9 +56,109 @@ Resources:
   Notices:
     Type: AWS::DynamoDB::Table
     Properties:
+      StreamSpecification: !If [WithDelivery, {StreamViewType: KEYS_ONLY}, !Ref AWS::NoValue]
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions: [{AttributeName: id, AttributeType: S}]
       KeySchema: [{AttributeName: id, KeyType: HASH}]
+  Bulletins:
+    Type: AWS::DynamoDB::Table
+    Condition: WithDelivery
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: id, AttributeType: S}]
+      KeySchema: [{AttributeName: id, KeyType: HASH}]
+  FailedEvents:
+    Type: AWS::SQS::Queue
+    Condition: WithDelivery
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 604800
+  Revisions:
+    Type: AWS::SQS::Queue
+    Condition: WithDelivery
+    Properties:
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 90
+      MessageRetentionPeriod: 86400
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt FailedEvents.Arn
+        maxReceiveCount: 5
+  PipeRole:
+    Type: AWS::IAM::Role
+    Condition: WithDelivery
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: pipes.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: RevisionKeys
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetRecords, dynamodb:GetShardIterator, dynamodb:DescribeStream, dynamodb:ListStreams]
+                Resource: !GetAtt Notices.StreamArn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: [!GetAtt Revisions.Arn, !GetAtt FailedEvents.Arn]
+  RevisionPipe:
+    Type: AWS::Pipes::Pipe
+    Condition: WithDelivery
+    Properties:
+      RoleArn: !GetAtt PipeRole.Arn
+      Source: !GetAtt Notices.StreamArn
+      SourceParameters:
+        DynamoDBStreamParameters:
+          StartingPosition: TRIM_HORIZON
+          BatchSize: 1
+          MaximumRecordAgeInSeconds: 21600
+          MaximumRetryAttempts: 8
+          DeadLetterConfig: {Arn: !GetAtt FailedEvents.Arn}
+      Target: !GetAtt Revisions.Arn
+  Delivery:
+    Type: AWS::Serverless::Function
+    Condition: WithDelivery
+    Properties:
+      CodeUri: src/
+      Handler: bulletins.handler
+      Runtime: python3.12
+      Architectures: [x86_64]
+      MemorySize: 256
+      Timeout: 12
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Notices
+          BULLETINS: !Ref Bulletins
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt Notices.Arn
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt Bulletins.Arn
+            - Effect: Allow
+              Action: [sqs:ReceiveMessage, sqs:DeleteMessage, sqs:GetQueueAttributes]
+              Resource: !GetAtt Revisions.Arn
+      Events:
+        Batch:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt Revisions.Arn
+            BatchSize: 5
+            FunctionResponseTypes: [ReportBatchItemFailures]
+  DeliveryLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: WithDelivery
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Delivery}'
+      RetentionInDays: 7
   Staff:
     Type: AWS::Cognito::UserPool
     Properties:
@@ -100,6 +206,7 @@ Resources:
           BUCKET: !Ref Archive
           CLIENT_ID: !Ref StaffClient
           MODEL_ID: !Ref ModelId
+          BULLETINS: !If [WithDelivery, !Ref Bulletins, '']
           POLLY: !Ref EnableSpeech
       Policies:
         - Statement:
@@ -109,6 +216,12 @@ Resources:
             - Effect: Allow
               Action: s3:PutObject
               Resource: !Sub '${Archive.Arn}/snapshots/*'
+            - !If
+              - WithDelivery
+              - Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: !GetAtt Bulletins.Arn
+              - !Ref AWS::NoValue
             - !If
               - WithModel
               - Effect: Allow
@@ -177,3 +290,7 @@ Outputs:
     Value: !Ref Staff
   SourceBucket:
     Value: !Ref Archive
+
+  FailedRevisionQueue:
+    Condition: WithDelivery
+    Value: !Ref FailedEvents

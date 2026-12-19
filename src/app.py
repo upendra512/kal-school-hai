@@ -11,6 +11,7 @@ from time import perf_counter
 
 from aws_lambda_powertools import Logger
 
+import bulletins
 from engine import (
     BASE,
     DOCS,
@@ -232,11 +233,29 @@ def dispatch(event, local=False):
         require(data.get("school") in ("regular", "council"))
         if not local and not (user["reviewer"] and user["district"] == doc["district"]):
             return answer(403, {"error": "District reviewer required."})
-        stored = database().read(doc["id"] + "/" + data["school"])
+        key = doc["id"] + "/" + data["school"]
+        stored = database().read(key)
+        delivery = None
+        if not local and os.getenv("BULLETINS"):
+            item = (
+                bulletins.client()
+                .get_item(
+                    TableName=os.environ["BULLETINS"],
+                    Key={"id": {"S": key}},
+                    ConsistentRead=True,
+                )
+                .get("Item")
+            )
+            delivery = (
+                int(item["version"]["N"])
+                if item and item["source"]["S"] == doc["sha256"]
+                else 0
+            )
         return answer(
             200,
             {
                 "history": stored["history"],
+                "ledgerVersion": delivery,
                 "invalidated": stored.get("sha256", doc["sha256"]) != doc["sha256"],
             },
         )

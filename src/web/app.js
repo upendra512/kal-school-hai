@@ -797,6 +797,10 @@ $("audit").onclick = async () => {
     const log = await api("audit", { id: doc.id, school: school() }, true);
     modal("Review history", "<div id='auditLog'></div>");
     const el = $("auditLog");
+    if (log.ledgerVersion != null)
+      el.append(
+        node("p", "Internal bulletin ledger · Revision " + log.ledgerVersion),
+      );
     if (log.invalidated)
       el.append(
         node("strong", "Source changed. Prior schedules are inactive."),
