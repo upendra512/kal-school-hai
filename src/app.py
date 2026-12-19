@@ -63,7 +63,13 @@ def answer(code, value, mime="application/json"):
 
 
 def public_notice(record):
-    return {k: v for k, v in record.items() if k != "receipt"}
+    safe = {k: v for k, v in record.items() if k not in {"receipt", "actor"}}
+    if "history" in safe:
+        safe["history"] = [
+            {k: v for k, v in item.items() if k not in {"actor", "snapshot"}}
+            for item in safe["history"]
+        ]
+    return safe
 
 
 def review(payload, user, store, bucket=None, subject="local"):
@@ -93,10 +99,19 @@ def review(payload, user, store, bucket=None, subject="local"):
             and item.get("sha256") == doc["sha256"]
         )
 
+    withdrawal = mode == "withdrawn"
+    can_withdraw = withdrawal and (
+        repeated(prior)
+        or (
+            prior["version"] > 0
+            and prior["mode"] not in ("pending", "withdrawn")
+            and prior.get("sha256") == doc["sha256"]
+        )
+    )
     ctx = {
         "reviewed": payload.get("reviewed") is True,
         "exactScope": check["exact"],
-        "modePermitted": mode in MODES[doc["senior"]],
+        "modePermitted": mode in MODES[doc["senior"]] or can_withdraw,
         "current": (version == prior["version"] or repeated(prior))
         and payload.get("sha256") == doc["sha256"],
     }
@@ -127,6 +142,10 @@ def review(payload, user, store, bucket=None, subject="local"):
     record = {
         "version": version + 1,
         "mode": mode,
+        "actor": "demo"
+        if subject == "local"
+        else hashlib.sha256(subject.encode()).hexdigest()[:16],
+        "event": "withdrawn" if withdrawal else "corrected" if version else "published",
         "time": datetime.now(UTC).isoformat(timespec="seconds"),
         "order": key,
         "sha256": doc["sha256"],
@@ -209,6 +228,18 @@ def dispatch(event, local=False):
             return answer(403, {"error": "Reviewer access required."})
         return answer(200, extract(data, local))
     doc = order(data.get("id"))
+    if path == "/api/audit":
+        require(data.get("school") in ("regular", "council"))
+        if not local and not (user["reviewer"] and user["district"] == doc["district"]):
+            return answer(403, {"error": "District reviewer required."})
+        stored = database().read(doc["id"] + "/" + data["school"])
+        return answer(
+            200,
+            {
+                "history": stored["history"],
+                "invalidated": stored.get("sha256", doc["sha256"]) != doc["sha256"],
+            },
+        )
     if path == "/api/review":
         if local:
             user = {
@@ -244,6 +275,8 @@ def dispatch(event, local=False):
                 "history": [],
                 "invalidated": True,
             }
+        notice = public_notice(notice)
+        notice.pop("snapshot", None)
         if path == "/api/household":
             children = [
                 family(doc, data.get("day"), g, data["school"], notice["mode"])
@@ -290,6 +323,7 @@ ROUTES = frozenset(
         "/api/family",
         "/api/voice",
         "/api/review",
+        "/api/audit",
         "/api/extract",
     }
 )

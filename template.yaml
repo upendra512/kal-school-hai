@@ -128,6 +128,9 @@ Resources:
         Assets:
           Type: HttpApi
           Properties: {ApiId: !Ref Http, Path: '/{path+}', Method: GET, PayloadFormatVersion: '2.0'}
+        Audit:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/audit, Method: POST, Auth: {Authorizer: StaffJwt}}
         Review:
           Type: HttpApi
           Properties: {ApiId: !Ref Http, Path: /api/review, Method: POST, Auth: {Authorizer: StaffJwt}}
