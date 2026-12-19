@@ -9,7 +9,8 @@
   <body>
     <header>
       <nav>
-        <div class="brand"><a href="/" aria-label="Family desk">←</a>
+        <div class="brand">
+          <a href="/" aria-label="Family desk">←</a>
           <svg width="42" viewBox="0 0 48 48" aria-hidden="true">
             <rect width="48" height="48" rx="13" fill="#273b99" />
             <path
@@ -104,6 +105,16 @@
         ><a id="pdf" target="_blank" rel="noopener">Original PDF ↗︎</a>
       </div>
       <div id="error" role="alert" hidden></div>
+      <section id="desk">
+        <div class="row">
+          <div>
+            <div class="eyebrow">REVIEW QUEUE</div>
+            <strong id="deskState">Loading schedule…</strong>
+          </div>
+          <button id="audit">Review history</button>
+        </div>
+        <div class="queue" id="queue"></div>
+      </section>
       <div id="editor" class="grid">
         <section>
           <div class="row">
@@ -128,7 +139,8 @@
             ><button data-kind="pair">Named dates only</button>
           </div>
           <div class="buttons">
-            <button class="primary" id="fix">Match the order</button
+            <button id="corrected">Copy correction</button
+            ><button class="primary" id="fix">Match the order</button
             ><button id="reset">Reset draft</button>
           </div>
         </section>

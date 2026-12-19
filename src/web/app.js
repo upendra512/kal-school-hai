@@ -15,6 +15,7 @@ let boot,
   familySeq = 0,
   ready = false;
 const modes = {
+  withdrawn: "Withdraw school timetable",
   pending: "9–12 · Ask school",
   online: "9–12 · Online",
   campus: "9–12 · Campus window",
@@ -178,6 +179,7 @@ async function check() {
   $("verified").checked = false;
   $("decision").hidden = true;
   $("publish").disabled = true;
+  $("corrected").disabled = true;
   document
     .querySelectorAll("[data-kind]")
     .forEach((b) => b.classList.toggle("active", b.dataset.kind === kind));
@@ -212,6 +214,9 @@ async function check() {
     const r = await api("check", p);
     if (id !== revision) return;
     drawMatrix(p, r);
+    $("corrected").disabled = !!r.cells
+      .flat()
+      .some((code) => ["exception", "overlap", "district"].includes(code));
     $("publish").disabled = false;
   } catch (e) {
     if (id === revision) {
@@ -234,10 +239,14 @@ async function selectOrder() {
   );
   version = -1;
   $("version").textContent = "Reading…";
+  $("deskState").textContent = "Checking current revision…";
+  $("queue").replaceChildren();
+  queue(seq);
   await defaults(false);
   const { notice } = await api("family", query(6));
   if (seq !== familySeq) return;
   version = notice.version;
+  updateDesk(notice);
   $("version").textContent = "Revision " + version;
   if (boot.modes[doc.senior].includes(notice.mode))
     $("mode").value = notice.mode;
@@ -246,7 +255,7 @@ async function selectOrder() {
 function show(screenName) {
   screen = screenName;
   let f = screen === "family";
-  $("editor").hidden = $("review").hidden = f;
+  $("desk").hidden = $("editor").hidden = $("review").hidden = f;
   $("family").hidden = !f;
   $("title").textContent = f
     ? "One home, two timetables."
@@ -338,7 +347,12 @@ async function family(poll = false) {
         "button",
         boot.polly ? "Listen · Amazon Polly" : "Listen in Hindi",
       );
-      read.onclick = () => listen(queries[i], info, read);
+      read.onclick = () =>
+        listen(
+          { ...queries[i], version: notice.version, sha256: doc.sha256 },
+          info,
+          read,
+        );
       const tag = node(
         "h3",
         info.code === "holiday"
@@ -359,7 +373,9 @@ async function family(poll = false) {
       (notice.invalidated
         ? "Source changed. Awaiting review."
         : notice.version
-          ? "Demo school revision " + notice.version
+          ? (notice.mode === "withdrawn"
+              ? "Timetable withdrawn · Revision "
+              : "Demo school revision ") + notice.version
           : "District order only · No school decision yet") +
       " · Historical replay";
     $("history").replaceChildren(
@@ -396,6 +412,13 @@ $("publish").onclick = async () => {
   try {
     if (!boot.local && !token)
       throw Error("Sign in as a school reviewer first.");
+    if (
+      val("mode") === "withdrawn" &&
+      !confirm(
+        "Withdraw the school timetable? The original district order remains visible.",
+      )
+    )
+      return;
     if (version < 0) throw Error("Reload to read the latest revision.");
     const fields = {
       ...draft(),
@@ -420,11 +443,15 @@ $("publish").onclick = async () => {
     area.className = "";
     if (r.notice) {
       version = r.notice.version;
+      updateDesk(r.notice);
+      queue(familySeq);
       $("version").textContent = "Revision " + version;
       $("verified").checked = false;
       area.className = "success";
       area.textContent =
-        "Cedar allowed publication · Revision " +
+        (r.notice.mode === "withdrawn"
+          ? "Timetable withdrawn · Revision "
+          : "Cedar allowed publication · Revision ") +
         version +
         " saved to " +
         boot.storage +
@@ -714,3 +741,119 @@ setInterval(() => {
   if (ready && screen === "family" && !document.hidden) family(true);
 }, 6000);
 init().catch((e) => warn(e.message));
+
+function stateLabel(n) {
+  if (n.invalidated) return "Source changed · review needed";
+  if (!n.version) return "Awaiting review";
+  if (n.mode === "withdrawn") return "Withdrawn";
+  return modes[n.mode] || "Review required";
+}
+function updateDesk(n) {
+  $("deskState").textContent =
+    stateLabel(n) +
+    (n.time
+      ? " · " +
+        new Date(n.time).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) +
+        " IST"
+      : "");
+  const old = val("mode");
+  $("mode").replaceChildren(
+    ...boot.modes[doc.senior].map((m) => new Option(modes[m], m)),
+  );
+  if (n.version && !n.invalidated && !["withdrawn", "pending"].includes(n.mode))
+    $("mode").add(new Option(modes.withdrawn, "withdrawn"));
+  if (boot.modes[doc.senior].includes(old)) $("mode").value = old;
+}
+let queueTicket = 0;
+async function queue(seq) {
+  const ticket = ++queueTicket;
+  const items = await Promise.all(
+    boot.orders.map(async (d) => {
+      const b = node("button", d.district + " · " + format(d.issued));
+      b.setAttribute("aria-pressed", d.id === doc.id);
+      let label = "Unavailable";
+      try {
+        const { notice } = await api("family", {
+          id: d.id,
+          school: school(),
+          day: d.dates[0],
+          grade: 6,
+        });
+        label = stateLabel(notice) + " · v" + notice.version;
+      } catch {}
+      b.append(node("small", label));
+      b.onclick = () => {
+        $("doc").value = d.id;
+        selectOrder().catch((e) => warn(e.message));
+      };
+      return b;
+    }),
+  );
+  if (seq === familySeq && ticket === queueTicket)
+    $("queue").replaceChildren(...items);
+}
+$("audit").onclick = async () => {
+  try {
+    const log = await api("audit", { id: doc.id, school: school() }, true);
+    modal("Review history", "<div id='auditLog'></div>");
+    const el = $("auditLog");
+    if (log.invalidated)
+      el.append(
+        node("strong", "Source changed. Prior schedules are inactive."),
+      );
+    if (!log.history.length)
+      el.append(node("p", "Awaiting the first reviewed decision."));
+    for (const r of log.history) {
+      el.append(
+        node("h3", "Revision " + r.version + " · " + (r.event || "published")),
+        node("p", modes[r.mode] + " · " + new Date(r.time).toLocaleString()),
+        node(
+          "small",
+          "Reviewer " +
+            (r.actor || "unavailable") +
+            " · Source " +
+            r.sha256.slice(0, 12),
+        ),
+      );
+    }
+  } catch (e) {
+    warn(e.message);
+  }
+};
+$("corrected").onclick = async () => {
+  const when =
+    doc.dates.length <= 2
+      ? doc.dates.map((d) => format(d)).join(" and ")
+      : format(doc.dates[0]) + " through " + format(doc.dates.at(-1));
+  const hiWhen =
+    doc.dates.length <= 2
+      ? doc.dates.map((d) => format(d, "hi-IN")).join(" और ")
+      : format(doc.dates[0], "hi-IN") +
+        " से " +
+        format(doc.dates.at(-1), "hi-IN");
+  const message = [
+    "ARCHIVE DEMO • अभ्यास • आज की सूचना नहीं",
+    doc.district + " · Order issued " + doc.issued,
+    "Classes 1–8 only · Holiday " +
+      when +
+      ". Check other dates, senior classes and transport with the school.",
+    names[doc.district] +
+      " · केवल कक्षा 1–8 का अवकाश " +
+      hiWhen +
+      "। अन्य तारीखों, बड़ी कक्षाओं और बस की जानकारी स्कूल से लें।",
+    doc.url,
+  ].join("\n");
+  modal(
+    "Bilingual correction",
+    "<textarea id='shareText' readonly aria-label='Correction'></textarea><button id='copyCorrected'>Copy text</button>",
+  );
+  $("shareText").value = message;
+  $("copyCorrected").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      $("copyCorrected").textContent = "Copied";
+    } catch {
+      $("shareText").select();
+    }
+  };
+};

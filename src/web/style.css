@@ -583,3 +583,12 @@ pre {
 #fields q{display:block;color:#485576;font-weight:400}
 #fields p{font-size:14px;color:#91431b;margin:6px 0}
 @media(max-width:650px){.compare{grid-template-columns:minmax(0,1fr)}#modal input[type=file]{max-width:100%}#fields{max-height:194px}}
+#desk{margin:12px 0 16px;padding:15px 20px}
+#deskState{font-size:14px}
+.queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.queue button{white-space:normal;text-align:left;font-size:13px;line-height:1.4;padding:11px;overflow-wrap:anywhere}
+.queue button[aria-pressed=true]{background:#ebf2ff;border-color:#536fbe;color:#213f93}
+.queue small{display:block;font-size:12px;font-weight:500;margin-top:4px}
+.buttons{flex-wrap:wrap}
+@media(max-width:830px){.queue{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#desk .row{flex-wrap:wrap}#desk{padding:12px}.queue button{padding:7px}}
