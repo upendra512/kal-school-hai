@@ -324,7 +324,21 @@ async function render() {
           "हर कैलेंडर केवल उसी स्कूल का है।",
         )
       : calendar(day).scope;
-  if (notice?.version && !notice.invalidated) {
+  const relevant =
+    doc.dates?.includes(day) &&
+    !codes.includes("exception") &&
+    !codes.includes("overlap");
+  if (doc.dates && !relevant && !notice?.invalidated) {
+    note = codes.includes("exception")
+      ? t("Council school · separate rule", "परिषदीय विद्यालय · अलग नियम")
+      : codes.includes("overlap")
+        ? t("Overlapping orders", "एक से अधिक आदेश")
+        : t(
+            "No schedule for this date in this order",
+            "आदेश में इस तारीख की सूचना नहीं है",
+          );
+  }
+  if (notice?.version && !notice.invalidated && relevant) {
     const previous = notice.history[1];
     const change =
       notice.mode === "withdrawn"
@@ -424,6 +438,25 @@ async function render() {
     );
   }
 }
+$("save").onclick = () => {
+  if (!summary) return;
+  const a = node("a", "");
+  const content = [
+    t(
+      "SAVED EXAMPLE · Does not update. Confirm with school.",
+      "सहेजा हुआ उदाहरण · अपने आप नहीं बदलेगा। स्कूल से पूछें।",
+    ),
+    summary,
+    $("revision").hidden ? "" : $("revision").textContent,
+    $("citation").innerText || $("citation").textContent,
+  ].join("\n");
+  a.href = URL.createObjectURL(
+    new Blob([content], { type: "text/plain;charset=utf-8" }),
+  );
+  a.download = "kal-school-hai-" + $("day").value + ".txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(summary);

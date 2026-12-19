@@ -60,6 +60,19 @@ def check(browser, source, offline):
     expect(p.locator("[data-code=break]")).to_have_count(1)
     expect(p.locator("[data-code=unknown]")).to_have_count(1)
     expect(p.locator("#citation a")).to_have_count(2)
+    with TemporaryDirectory() as tmp:
+        with p.expect_download() as receipt:
+            p.click("#save")
+        dest = Path(tmp) / "archive.txt"
+        receipt.value.save_as(dest)
+        saved = dest.read_text(encoding="utf8")
+        assert (
+            "Does not update" in saved
+            and "Kharagpur" in saved
+            and "CLRI" in saved
+            and saved.count("https://") == 2
+        )
+
     p.select_option("#source", "clri")
     p.locator("#day").fill("2026-01-06")
     p.locator("#day").dispatch_event("change")

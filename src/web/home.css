@@ -606,3 +606,28 @@ button:disabled {
     margin-left: 0;
   }
 }
+#actions > div {
+  flex: 1 1 320px;
+}
+#actions button {
+  flex: 0 1 auto;
+}
+@media (max-width: 440px) {
+  #controls .row,
+  #shortcuts {
+    gap: 4px;
+  }
+  #today,
+  #tomorrow,
+  #shortcuts button {
+    font-size: 12px;
+    padding: 6px 7px;
+  }
+  #actions {
+    padding: 12px;
+  }
+  #actions button {
+    font-size: 13px;
+    padding: 7px 10px;
+  }
+}
