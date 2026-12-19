@@ -10,6 +10,7 @@ root = Path(__file__).resolve().parents[1]
 files = [
     "app.py",
     "engine.py",
+    "inspection.py",
     "media.py",
     "storage.py",
     "orders.json",

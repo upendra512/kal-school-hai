@@ -50,7 +50,7 @@ def local_ocr(raw, kind):
         timeout=18,
         check=True,
     )
-    return result.stdout.decode("utf8").strip()[:650]
+    return result.stdout.decode("utf8").strip()
 
 
 def extract(body, local):
@@ -85,9 +85,17 @@ def extract(body, local):
             messages=[{"role": "user", "content": [block, {"text": instruction}]}],
             inferenceConfig={"maxTokens": 600, "temperature": 0.0},
         )
-        text = response["output"]["message"]["content"][0]["text"][:650]
+        text = response["output"]["message"]["content"][0]["text"]
         origin = "Amazon Bedrock"
-    return {"text": text, "origin": origin, "digest": digest}
+    clipped = len(text) > 6000 or (
+        not local and response.get("stopReason") != "end_turn"
+    )
+    return {
+        "text": text[:6000],
+        "truncated": clipped,
+        "origin": origin,
+        "digest": digest,
+    }
 
 
 def speech(text):

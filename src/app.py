@@ -24,6 +24,7 @@ from engine import (
     permission,
     require,
 )
+from inspection import inspect
 from media import archive, extract, speech
 from storage import connect
 
@@ -186,6 +187,11 @@ def dispatch(event, local=False):
         raw = base64.b64decode(raw, validate=True)
     data = json.loads(raw)
     require(type(data) is dict)
+    if path == "/api/inspect":
+        return answer(
+            200,
+            inspect(data.get("text"), data.get("id"), data.get("truncated") is True),
+        )
     if path == "/api/parse":
         parsed = parse(data.get("text"))
         evaluate({**parsed, "id": data.get("id"), "school": data.get("school")})
@@ -278,6 +284,7 @@ ROUTES = frozenset(
         "/api/boot",
         "/api/directory",
         "/api/check",
+        "/api/inspect",
         "/api/parse",
         "/api/household",
         "/api/family",

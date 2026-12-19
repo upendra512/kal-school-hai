@@ -134,6 +134,9 @@ Resources:
         Extract:
           Type: HttpApi
           Properties: {ApiId: !Ref Http, Path: /api/extract, Method: POST, Auth: {Authorizer: StaffJwt}}
+        Inspect:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Http, Path: /api/inspect, Method: POST}
         Parse:
           Type: HttpApi
           Properties: {ApiId: !Ref Http, Path: /api/parse, Method: POST}
