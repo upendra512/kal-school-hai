@@ -65,6 +65,14 @@ Set ModelId only after confirming regional direct invocation, access, price and 
 
 EnableSpeech=true permits Amazon Polly standard Aditi for server-rendered Hindi answers. This route is public. Keep it disabled unless the traffic and spending controls are appropriate. Test Hindi playback and fallback on the presentation device.
 
+### Optional readers and revision delivery
+
+EnableTextract=true adds a separate, explicit English document reader in the reviewer upload dialog. It uses DetectDocumentText for a public one-page upload. The app flags handwriting and line or word confidence below 90 for manual handling. This threshold is an engineering choice, not calibrated certainty. For Hindi use the local language packs or a supported model after testing. The default stack enables no paid media options.
+
+EnableDelivery=true adds DynamoDB Streams with KEYS_ONLY, EventBridge Pipes, an encrypted SQS queue and dead-letter queue, a separate Lambda consumer with partial batch responses and a private DynamoDB ledger. The ledger stores a schedule key, mode, version, approval time and source pin. It never sends messages. Without this option the school review flow uses only the primary schedule table. Use SAM parameter overrides with the extracted template for optional features.
+
+For a live smoke test, publish an example and wait for **Review history** to report the matching internal ledger revision. Withdraw the schedule and confirm a larger version on both family and staff screens. Inspect the FailedRevisionQueue output before cleanup. Do not replay stale entries into a changed source without investigation. The tests simulate SQS and DynamoDB using Moto. Live event routing, IAM policy behavior and retry timing remain unverified.
+
 ## 6. Cleanup
 
 Record any evidence needed before removal. Deleting the stack removes demo schedules and staff identities. A versioned S3 bucket must be emptied, including versions and delete markers, before CloudFormation can remove it. Review the exact stack-owned bucket first. Never empty a shared deployment bucket. After confirming cleanup, use the interactive command and check for retained resources and remaining deployment artifacts.
