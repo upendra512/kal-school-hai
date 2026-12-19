@@ -40,7 +40,7 @@ def lookup(_):
 for i in range(5):
     lookup(i)
 with ThreadPoolExecutor(max_workers=4) as pool:
-    values = list(pool.map(lookup, range(200)))
+    values = list(pool.map(lookup, range(1000)))
 print(
     json.dumps(
         {
