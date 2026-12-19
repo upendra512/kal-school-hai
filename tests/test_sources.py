@@ -10,7 +10,7 @@ def test_distinct_source_pins():
     files = [*DOCS.values(), *CALENDARS.values()]
     assert (
         len(files)
-        == 20
+        == 30
         == len({d["sha256"] for d in files})
         == len({d["url"] for d in files})
     )

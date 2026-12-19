@@ -25,7 +25,7 @@ def check(browser, source, offline):
     p.goto(source)
     expect(p.locator("#answers")).to_contain_text("Holiday")
     expect(p.locator("#answers")).to_contain_text("Ask about class mode")
-    assert p.locator("#source option").count() == 20
+    assert p.locator("#source option").count() == 30
     p.click("#forward summary")
     expect(p.locator("#count")).to_contain_text("32 of 48")
     p.check("#explicit")

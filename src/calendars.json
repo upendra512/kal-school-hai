@@ -158,5 +158,105 @@
     "page": 9,
     "url": "https://cdnbbsr.s3waas.gov.in/s3kv01150dfef97b7909c9e2d931f54fe2/uploads/2025/09/2025092080.pdf",
     "sha256": "7af47bd0c9bacd5dbb510d7c4b2397f96a5dcf9e90c769bd0540a46ec0550611"
+  },
+  {
+    "id": "danapur",
+    "name": "KV Danapur Cantt",
+    "scope": "school",
+    "start": "2026-12-23",
+    "end": "2027-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv04f5c267bc319f58b4da587a67a874/uploads/2026/09/2026092381.pdf",
+    "sha256": "ba5390bafccf1a5c59043d68668f33716faaf6e65c098e47c2d9b94b209aa2a5"
+  },
+  {
+    "id": "kannur",
+    "name": "PM SHRI KV Kannur",
+    "scope": "school",
+    "start": "2026-12-23",
+    "end": "2027-01-01",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv03a4aca3b090d1951cf55c1b571a5b/uploads/2025/12/2026011647.pdf",
+    "sha256": "b9628b0d9eae84acb9c5636826aa27b30f4384db33ccbc116b6a89063efc080d"
+  },
+  {
+    "id": "kochi2",
+    "name": "PM SHRI KV No. 2 Naval Base, Kochi",
+    "scope": "school",
+    "start": "2026-12-23",
+    "end": "2027-01-01",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv03ad0bc7fc8f608ffdcf6fd7169852/uploads/2025/12/2026030384.pdf",
+    "sha256": "4c1c0e7af317bef09a9b88955ef51a194eb65d00cff26ab9b4fdd3a953a696d4"
+  },
+  {
+    "id": "kimin",
+    "name": "PM SHRI KV Kimin",
+    "scope": "school",
+    "start": "2026-12-23",
+    "end": "2027-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv037083bb72948d03a45d66781d9336/uploads/2026/01/2026012422.pdf",
+    "sha256": "4a1d41f7c7065adb341e9f6f33fb8a712c24cc75e1ba96dd34a4806d52c8557d"
+  },
+  {
+    "id": "dehradun",
+    "name": "PM SHRI KV Upper Camp, Dehradun",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv02043b341d4f6baafd3461a415a663/uploads/2025/07/2025072323.pdf",
+    "sha256": "564e9934b87b97e1df7d3a048943c2021b444e27a70f970dcd5b2a6b5b190fbe"
+  },
+  {
+    "id": "kashipur",
+    "name": "PM SHRI KV Kashipur",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv0307bcece000e7bfd840d245807e21/uploads/2025/01/2025012589.pdf",
+    "sha256": "c2802ac599a142d6c0c82f225bb00a4a4cdd07b6fecb6c555237877491adf046"
+  },
+  {
+    "id": "tamenglong",
+    "name": "KV Tamenglong",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv032e290c9d7647a12945e21a631399/uploads/2025/01/2025011542.pdf",
+    "sha256": "2d631f06ed087fcac5346e84190918a6272e2460ccb149db9b22c754fe59509c"
+  },
+  {
+    "id": "peringome",
+    "name": "KV CRPF Peringome",
+    "scope": "school",
+    "start": "2026-12-23",
+    "end": "2027-01-01",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv0341ba567e325b798d050d0547b52e/uploads/2026/01/2026012039.pdf",
+    "sha256": "04d04e0ca92903f8b83a46a84cb44252b981639570c7a2dbf6f43a623d88b215"
+  },
+  {
+    "id": "hasimara",
+    "name": "PM SHRI KV Hasimara",
+    "scope": "school",
+    "start": "2026-12-23",
+    "end": "2027-01-11",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv061d90db4f3faf906a50d1b3e20459/uploads/2026/01/2026012947.pdf",
+    "sha256": "054add235d7546fb45e48d8c1347e9848b12004c332dde9864b3717c9553fb9f"
+  },
+  {
+    "id": "nal",
+    "name": "KV NAL Bangalore",
+    "scope": "school",
+    "start": "2025-12-23",
+    "end": "2026-01-01",
+    "page": 1,
+    "url": "https://cdnbbsr.s3waas.gov.in/s3kv02828dfdc54d8bdc602c5a703ae226/uploads/2025/04/2025042160.pdf",
+    "sha256": "f639010ab6a2a22bfb3ca53064e20a77dac9b704ae7a5b69c928691b4c793d1f"
   }
 ]
