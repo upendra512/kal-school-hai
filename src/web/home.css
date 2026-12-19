@@ -534,3 +534,75 @@ dialog::backdrop {
     grid-column: 1;
   }
 }
+.tourBar,
+#revision,
+#otherSlot {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.tourBar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--muted);
+}
+#walk {
+  width: min(550px, 94%);
+  max-height: 92dvh;
+}
+#walk .row {
+  margin: 0;
+}
+#walkBody {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+#walkBody article {
+  padding: 15px;
+  gap: 4px;
+}
+#walkBody strong {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+#step {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+}
+#revision {
+  background: #e2edff;
+  border-left: 4px solid #24429a;
+  padding: 12px 18px;
+}
+#otherSlot {
+  max-width: 560px;
+}
+#controls .row {
+  justify-content: flex-start;
+  gap: 7px;
+}
+#today,
+#tomorrow {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 6px 12px;
+}
+#councilRow {
+  margin-left: auto;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  .tourBar span {
+    display: none;
+  }
+  .tourBar button {
+    width: 100%;
+  }
+  #councilRow {
+    margin-left: 0;
+  }
+}

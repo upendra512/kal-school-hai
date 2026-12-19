@@ -66,6 +66,14 @@ function populate(id) {
     $("source").append(group);
   }
   $("source").value = id;
+  const priorOther = $("other").value;
+  $("other").replaceChildren(
+    new Option(t("Choose a second school…", "दूसरा स्कूल चुनें…"), ""),
+    ...data.calendars
+      .filter((d) => d.scope === "school" && d.id !== id)
+      .map((d) => new Option(d.name + " · " + fmt(d.start), d.id)),
+  );
+  if (priorOther && priorOther !== id) $("other").value = priorOther;
   for (const key of ["a", "b"]) {
     const sel = $(key),
       keep = sel.value || (key === "a" ? 6 : 10);
@@ -80,6 +88,9 @@ function choose() {
   doc = [...data.orders, ...data.calendars].find(
     (d) => d.id === $("source").value,
   );
+  $("other").value = "";
+  for (const opt of $("other").options) opt.hidden = opt.value === doc.id;
+  $("otherSlot").hidden = doc.scope !== "school";
   $("day").value = doc.start || doc.dates[0];
   $("council").checked = false;
   $("explicit").checked = $("junior").checked = false;
@@ -209,10 +220,10 @@ async function listen(grade, body, words, version, stamp) {
     $("feedback").textContent =
       t("No Hindi voice installed. ", "हिन्दी आवाज़ उपलब्ध नहीं है। ") + words;
 }
-function calendar(day) {
-  const applies = day >= doc.start && day <= doc.end;
+function calendar(day, source = doc) {
+  const applies = day >= source.start && day <= source.end;
   const scope =
-    doc.scope === "region"
+    source.scope === "region"
       ? t(
           "Regional calendar only. Confirm local changes.",
           "क्षेत्रीय कैलेंडर है। स्कूल से बदलाव की पुष्टि करें।",
@@ -231,6 +242,11 @@ function calendar(day) {
 }
 async function render() {
   const stamp = ++seq;
+  $("revision").hidden = true;
+  const other =
+    doc.scope === "school" &&
+    data.calendars.find((d) => d.id === $("other").value && d.id !== doc.id);
+  const sources = other ? [doc, other] : [doc];
   stop();
   request?.abort();
   dates();
@@ -258,7 +274,7 @@ async function render() {
     notice;
   let codes = doc.dates
     ? grades().map((g) => doc.lookup[school()][day]?.[+(g > 8)] || "outside")
-    : [calendar(day).code];
+    : sources.map((d) => calendar(day, d).code);
   if (!portable && doc.dates) {
     request = new AbortController();
     $("status").textContent = t(
@@ -301,7 +317,42 @@ async function render() {
       clearTimeout(timer);
     }
   }
-  if (!doc.dates) note = calendar(day).scope;
+  if (!doc.dates)
+    note = other
+      ? t(
+          "Each calendar applies only to its own school.",
+          "हर कैलेंडर केवल उसी स्कूल का है।",
+        )
+      : calendar(day).scope;
+  if (notice?.version && !notice.invalidated) {
+    const previous = notice.history[1];
+    const change =
+      notice.mode === "withdrawn"
+        ? t(
+            "School timetable withdrawn. Check with the school.",
+            "स्कूल की समय-सारणी वापस ली गई। स्कूल से पूछें।",
+          )
+        : previous
+          ? t("Schedule updated", "समय बदला")
+          : t("First school schedule", "पहली समय-सारणी");
+    const modes = {
+      pending: t("Pending", "लंबित"),
+      withdrawn: t("Withdrawn", "वापस"),
+      online: t("Online", "ऑनलाइन"),
+      campus: t("Campus", "स्कूल"),
+      fallback: t("Offline fallback", "ऑफ़लाइन विकल्प"),
+    };
+    const known = previous && previous.sha256 === doc.sha256;
+    note += " · " + change;
+    $("revision").textContent = [
+      change,
+      (known ? modes[previous.mode] + " → " : "") + modes[notice.mode],
+      new Date(notice.time).toLocaleString(hi ? "hi-IN" : "en-IN", {
+        timeZone: "Asia/Kolkata",
+      }) + " IST",
+    ].join(" · ");
+    $("revision").hidden = false;
+  }
   $("status").textContent = note + " · " + fmt(day);
   const lines = [
     t("ARCHIVE DEMO · Not a current alert", "अभ्यास · आज की सूचना नहीं"),
@@ -310,10 +361,9 @@ async function render() {
   ];
   codes.forEach((code, i) => {
     const grade = doc.dates ? body.grades[i] : null;
-    const tag = grade
-      ? t("Class ", "कक्षा ") + grade
-      : t("Whole calendar", "कैलेंडर");
-    const msg = doc.dates ? data.messages[code] : calendar(day).msg;
+    const record = doc.dates ? doc : sources[i];
+    const tag = grade ? t("Class ", "कक्षा ") + grade : record.name;
+    const msg = doc.dates ? data.messages[code] : calendar(day, record).msg;
     const title = t(...headlines[code]),
       text = t(...msg);
     const article = node("article", "");
@@ -329,7 +379,7 @@ async function render() {
         grade,
         body,
         "अभ्यास। " +
-          (data.districts[doc.district] || doc.name) +
+          (data.districts[record.district] || record.name) +
           "। " +
           day +
           "। " +
@@ -354,11 +404,25 @@ async function render() {
       "Confirm current timings and bus service with the school.",
       "समय और बस की पुष्टि स्कूल से करें।",
     ),
-    doc.url,
+    ...sources.map((d) => d.url),
   );
   summary = lines.join("\n");
   $("actions").hidden = false;
   cite(codes);
+  if (other) {
+    const link = node(
+      "a",
+      other.name + " · " + fmt(other.start) + " – " + fmt(other.end) + " ↗",
+    );
+    link.href = other.url + "#page=" + other.page;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    $("citation").append(
+      node("hr", ""),
+      link,
+      node("code", "SHA-256  " + other.sha256),
+    );
+  }
 }
 $("copy").onclick = async () => {
   try {
@@ -377,6 +441,27 @@ async function start() {
   populate("bd24");
   $("controls").hidden = false;
   $("source").onchange = choose;
+  $("other").onchange = render;
+  $("share").hidden = !navigator.share;
+  $("share").onclick = async () => {
+    try {
+      await navigator.share({ text: summary });
+    } catch (e) {
+      if (e.name !== "AbortError") $("copy").click();
+    }
+  };
+  for (const [i, id] of ["today", "tomorrow"].entries())
+    $(id).onclick = () => {
+      $("day").value = new Date(Date.now() + 19800000 + i * 86400000)
+        .toISOString()
+        .slice(0, 10);
+      render();
+    };
+  if (!portable)
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && doc?.dates && !$("trial").open && !$("walk").open)
+        render();
+    });
   for (const key of ["a", "b", "day", "council"]) $(key).onchange = render;
   $("lang").onclick = () => {
     ++matchSeq;
@@ -506,3 +591,134 @@ function compareForward() {
   );
 }
 $("explicit").onchange = $("junior").onchange = compareForward;
+
+// A read-only tour. The school-mode change is explicitly simulated.
+let step = 0;
+function walk() {
+  const d = data.orders.find((x) => x.id === "bd24"),
+    box = $("walkBody");
+  const pages = [
+    [
+      t("One order, two answers", "एक आदेश, दो जवाब"),
+      t(
+        "24 January 2024 · A parent checks the same Budaun order for two children.",
+        "24 जनवरी 2024 · बदायूँ में दो बच्चों के लिए एक ही आदेश।",
+      ),
+    ],
+    [
+      t("Two days became four", "दो दिन से चार कैसे हुए?"),
+      t(
+        "An example forward says classes 1–12 are closed from 24 to 27 January. Try correcting it.",
+        "उदाहरण में कक्षा 1–12 के लिए 24 से 27 जनवरी तक छुट्टी लिखी है। इसे सुधारें।",
+      ),
+    ],
+    [
+      t("A year makes a difference", "साल बदलने से क्या होगा?"),
+      t(
+        "Someone forwards this order for 24 January 2026. Can the family rely on it?",
+        "यही आदेश 24 जनवरी 2026 के लिए भेजा गया। क्या यह लागू है?",
+      ),
+    ],
+    [
+      t("The timetable changed", "समय-सारणी बदल गई"),
+      t(
+        "Simulation only. The school revises the senior timetable. The younger child’s order stays the same.",
+        "केवल उदाहरण। बड़ी कक्षा की समय-सारणी बदली। छोटी कक्षा का आदेश वही है।",
+      ),
+    ],
+  ];
+  $("step").textContent =
+    t("ARCHIVE TOUR", "अभ्यास") + "  ·  0" + (step + 1) + " / 04";
+  const h = node("h2", pages[step][0]);
+  h.id = "walkTitle";
+  box.replaceChildren(h, node("p", pages[step][1]));
+  const card = (label, code) => {
+    const a = node("article", "");
+    a.dataset.code = code;
+    a.append(
+      node("small", label),
+      node("h2", t(...headlines[code])),
+      node("p", t(...data.messages[code])),
+    );
+    box.append(a);
+    return a;
+  };
+  if (step === 0) {
+    for (const [idx, g] of [6, 10].entries())
+      card(t("Class ", "कक्षा ") + g, d.lookup.regular["2024-01-24"][idx]);
+    box.append(node("blockquote", d.evidence.holiday));
+  } else if (step === 1) {
+    let phase = 0;
+    const result = node("strong", ""),
+      btn = node("button", "");
+    const calc = () => {
+      const dates = phase
+        ? d.dates
+        : ["2024-01-24", "2024-01-25", "2024-01-26", "2024-01-27"];
+      const total = dates.length * (phase === 2 ? 8 : 12);
+      const ok =
+        dates.filter((day) => d.lookup.regular[day]?.[0] === "holiday").length *
+        8;
+      result.textContent =
+        total - ok + " / " + total + t(" unsupported claims", " अपुष्ट दावे");
+      btn.textContent = [
+        t("Fix the dates", "तारीखें सुधारें"),
+        t("Limit to classes 1–8", "केवल कक्षा 1–8"),
+        t("Reset", "फिर से"),
+      ][phase];
+    };
+    btn.onclick = () => {
+      phase = (phase + 1) % 3;
+      calc();
+    };
+    calc();
+    box.append(result, btn, node("blockquote", d.evidence.holiday));
+  } else if (step === 2) {
+    card("2024 → 2026", d.lookup.regular["2026-01-24"]?.[0] || "outside");
+    box.append(
+      node(
+        "strong",
+        t(
+          "A matching PDF can still be out of date.",
+          "मूल पीडीएफ भी पुरानी हो सकती है।",
+        ),
+      ),
+    );
+  } else {
+    card(t("Class 6", "कक्षा 6"), "holiday");
+    const earlier = card(
+      t("Class 10 · Revision 1", "कक्षा 10 · संशोधन 1"),
+      "online",
+    );
+    const b = node("button", t("Play school correction", "सुधार देखें"));
+    b.onclick = () => {
+      earlier.remove();
+      b.remove();
+      card(t("Class 10 · Revision 2", "कक्षा 10 · संशोधन 2"), "campus");
+    };
+    box.append(b);
+  }
+  $("back").disabled = step === 0;
+  $("next").textContent =
+    step === 3 ? t("Explore the archive", "संग्रह देखें") : t("Next →", "आगे →");
+  $("walk").scrollTop = 0;
+}
+$("tour").onclick = () => {
+  step = 0;
+  walk();
+  $("walk").showModal();
+};
+$("back").onclick = () => {
+  if (step > 0) {
+    step--;
+    walk();
+  }
+};
+$("next").onclick = () => {
+  if (step === 3) $("walk").close();
+  else {
+    step++;
+    walk();
+  }
+};
+$("exitWalk").onclick = () => $("walk").close();

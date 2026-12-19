@@ -93,6 +93,24 @@
           <path d="M128 180q89-38 216-4l22 4" fill="#d4e6f8" />
         </svg>
       </section>
+      <div class="tourBar">
+        <button id="tour" class="primary" data-hi="60 सेकंड में समझें">
+          Take a 60-second tour</button
+        ><span data-hi="पहले जाँचें, फिर साझा करें।"
+          >Check the dates before you forward.</span
+        >
+      </div>
+      <dialog id="walk" aria-labelledby="walkTitle">
+        <div class="row">
+          <strong id="step"></strong
+          ><button id="exitWalk" data-hi="बंद करें">Close</button>
+        </div>
+        <div id="walkBody" aria-live="polite"></div>
+        <div class="row">
+          <button id="back" data-hi="पीछे">Back</button
+          ><button id="next" class="primary">Next</button>
+        </div>
+      </dialog>
       <section id="controls" hidden>
         <div class="fields">
           <label
@@ -114,6 +132,8 @@
         </div>
         <div class="row">
           <div id="shortcuts"></div>
+          <button id="today" data-hi="आज">Today</button
+          ><button id="tomorrow" data-hi="कल">Tomorrow</button>
           <label id="councilRow"
             ><input type="checkbox" id="council" /><span
               data-hi="परिषदीय विद्यालय"
@@ -122,8 +142,16 @@
           >
         </div>
       </section>
+      <div id="revision" hidden></div>
       <div id="status" role="status">Loading the archive…</div>
       <div id="answers" aria-live="polite"></div>
+      <div id="otherSlot" hidden>
+        <label
+          ><span data-hi="दूसरे स्कूल का कैलेंडर मिलाएँ"
+            >Compare another school on this date</span
+          ><select id="other"></select
+        ></label>
+      </div>
       <div id="actions" hidden>
         <div>
           <strong data-hi="बस आएगी?">Will the bus run?</strong>
@@ -131,7 +159,8 @@
             >No bus information here. Check with the school.</span
           >
         </div>
-        <button id="copy" data-hi="सार कॉपी करें">Copy summary</button>
+        <button id="share" hidden data-hi="साझा करें">Share</button
+        ><button id="copy" data-hi="सार कॉपी करें">Copy summary</button>
       </div>
       <div id="feedback" role="status"></div>
       <details id="proof" hidden>
