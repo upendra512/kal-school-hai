@@ -36,7 +36,7 @@ def local_ocr(raw, kind):
             page = document[0]
             size = max(page.get_size())
             require(0 < size < 8000)
-            image = page.render(scale=1800 / size).to_pil().copy()
+            image = page.render(scale=2200 / size).to_pil().copy()
     else:
         image = Image.open(io.BytesIO(raw), formats=["JPEG", "PNG"])
         require(image.width * image.height <= 12000000, "Image too large.")
@@ -44,7 +44,7 @@ def local_ocr(raw, kind):
     stream = io.BytesIO()
     image.convert("RGB").save(stream, "PNG")
     result = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", "hin+eng", "--psm", "6"],
+        ["tesseract", "stdin", "stdout", "-l", "eng+hin", "--psm", "6"],
         input=stream.getvalue(),
         capture_output=True,
         timeout=18,
