@@ -9,6 +9,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 files = [
     "app.py",
+    "bulletins.py",
     "engine.py",
     "inspection.py",
     "media.py",
