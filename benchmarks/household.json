@@ -1,1 +1,1 @@
-{"requests": 1000, "workers": 4, "p50_ms": 10.52, "p95_ms": 16.69, "max_ms": 24.97}
+{"requests": 1000, "workers": 4, "p50_ms": 6.34, "p95_ms": 9.97, "max_ms": 29.11}

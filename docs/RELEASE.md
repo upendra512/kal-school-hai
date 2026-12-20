@@ -1,0 +1,38 @@
+# Winter Hacks release checks
+
+**December 20, 2026 · Local AWS-based release.** The application is a historical replay, not a current school-closure service. The release was exercised against an isolated in-memory AWS DynamoDB Local instance, with Cedar, Boto3 and AWS Lambda Powertools executing in the Python process. No AWS service was provisioned. The SAM template is retained for a later activated account.
+
+## Start the exact demo
+
+Follow the [README setup](../README.md#run-in-a-fresh-checkout), then run:
+
+```sh
+python tools/local_aws.py --ddb-dir /path/to/dynamodb-local
+```
+
+Open http://127.0.0.1:8787/ and http://127.0.0.1:8787/staff. Open **How it works** on the school desk to inspect the actual Cedar policy and storage mode. The terminal displays structured Powertools review outcomes, HTTP status and timing. Staff roles are simulated, so keep the app on a trusted local computer. Quit and restart before recording or repeating the demo. Never expose the local database or server to the internet.
+
+## Verified on December 20
+
+| Check | Result | Reproduction |
+| --- | --- | --- |
+| Python regression suite, with real DynamoDB Local conditional writes | 177 passed (no skips) | launcher `--mode tests` |
+| Real HTTP + Cedar + DynamoDB Local flow, independent Boto3 read | 15 of 15 [checks passed](../evaluation/local_aws.json) | launcher `--mode verify` |
+| Served and offline browser family desk, school desk, revision and outage recovery | Both browser scripts passed, six viewport widths (320–1280 px), Hindi/English family views | launcher `--mode browser` |
+| Downloaded historical source PDF digests | 30 of 30 matched the archived manifests | `python tools/fetch.py --calendars` |
+| Warm loopback two-child read benchmark | 1,000 correct responses, 4 workers; see [raw aggregate](../benchmarks/household.json) | launcher `--mode benchmark` |
+| OCR | Earlier generated-image evaluation: 18 of 24 exact, six requiring manual review | [evaluation](../evaluation/README.md) |
+
+The executed environment was Python 3.12.16, Java 21, DynamoDB Local 1.25.1 and Chromium 143. AWS now recommends the current DynamoDB Local v3.x release; the exact newer version was not exercised in this run. Obtain a supported version from [AWS](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html) and run the verifier before use. DynamoDB Local is an AWS-provided database emulator; Cedar, Boto3 and Lambda Powertools are the AWS-related open-source software actually used. Tests with Moto and SDK stubs are simulated cloud behavior, not deployed AWS evidence.
+
+## Release decisions
+
+- No major new product features. The last changes improve reliable replay, stale-history/audio handling, privacy-safe telemetry and one-command local testing.
+- A failure to refresh a shared family view removes old answers and revision history and stops audio. The offline HTML still displays archival clauses only.
+- The local launcher starts a new disposable database per invocation, refuses busy ports, supplies dummy local credentials and tears down processes. It does not manage a live cloud account.
+- Optional Bedrock, Polly, Textract and AWS event delivery remain off or mocked locally. The deployable package is not proof of AWS deployment.
+- Human impact remains unmeasured. Synthetic browser study sessions are not participants. The 32 unsupported class/date claims belong to one deliberately constructed example.
+
+## Remaining handoff
+
+Confirm the product with an actual walkthrough, collect any consented adult feedback without sharing identifying information, and produce a demo video that shows the working local AWS implementation. Follow the event submission rules. No video is part of this release and no submission has been made.

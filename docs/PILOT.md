@@ -12,6 +12,6 @@ Report participant counts and decision counts separately. Compare median respons
 
 ## Separate engineering benchmark
 
-On a fresh in-memory DynamoDB Local instance, start the loopback demo with DDB_LOCAL set as in the README. Run `python tools/benchmark.py` in another shell. Five warmups precede 1,000 two-child requests from four workers. Each response is checked for the expected Class 6 holiday and Class 10 choice before counting it.
+Run `python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode benchmark` to create an isolated in-memory database, start the loopback demo, measure it and tear it down. Five warmups precede 1,000 two-child requests from four workers. Each response is checked for the expected Class 6 holiday and Class 10 choice before counting it.
 
-One development run returned 1,000 correct pairs, median 10.52 ms and p95 16.69 ms (maximum 24.97 ms). These are warm loopback HTTP timings for one archived order. They exclude mobile network latency, Lambda cold starts and user reading time. They cannot establish deployed performance or human impact.
+The December 20 release run returned 1,000 correct pairs, median 6.34 ms and p95 9.97 ms (maximum 29.11 ms). These are warm loopback HTTP timings for one archived order. They exclude mobile network latency, Lambda cold starts and user reading time. They cannot establish deployed performance or human impact.

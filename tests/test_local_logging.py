@@ -1,4 +1,5 @@
 """Local and Lambda request telemetry must not record arbitrary URLs or payloads."""
+
 from unittest.mock import Mock
 
 import app

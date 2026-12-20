@@ -25,7 +25,7 @@ flowchart TD
 ## Runtime boundaries
 
 * The portable HTML is a static replay with the directory compiled by Python. The guided correction is a labeled simulation. It has no credentials, publication rights or update feed.
-* The loopback server uses the same rules and Cedar policy, demo identities, Tesseract and SQLite or DynamoDB Local. It never provisions cloud resources.
+* The loopback server uses the same rules and Cedar policy, demo identities, Tesseract and SQLite or DynamoDB Local. It never provisions cloud resources. The launcher uses an isolated in-memory DynamoDB Local instance; shared AWS Lambda Powertools request logging emits only allowlisted route names, status and elapsed time. The actual Cedar decision is shared by both runtime paths.
 * The SAM stack routes HTTPS through API Gateway to Lambda. Cognito protects staff extraction, review and audit. S3 holds candidate decision snapshots only. CloudWatch gets bounded route names, timing, status and approval checks.
 * Optional cloud features default off. The SQS worker reads a key, retrieves the authoritative schedule and advances the ledger only when the revision increases. The ledger is an internal delivery checkpoint. No parent is contacted.
 

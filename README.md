@@ -15,7 +15,7 @@ Open the family desk after [starting the app](#run-in-a-fresh-checkout). No sign
 **Working without a connection** is possible once you generate the standalone file with `python tools/offline.py Kal_School_Hai_Pilot.html` after installing dependencies. Open it locally. It contains the family desk, sample correction, on-device PDF matching and a [voluntary timed study](docs/PILOT.md). It carries no school revisions and cannot publish. External PDF links require internet access. Audio depends on installed voices. The school desk at /staff and live demo revisions need the server.
 
 
-[Winter Hacks write-up](SUBMISSION.md) · [Four original sources and hashes](src/orders.json) · [Publication policy](src/review.cedar) · [AWS deployment](docs/DEPLOY.md)
+[Winter Hacks write-up](SUBMISSION.md) · [Four original sources and hashes](src/orders.json) · [Publication policy](src/review.cedar) · [AWS deployment](docs/DEPLOY.md) · [Final local release checks](docs/RELEASE.md)
 
 ## How to evaluate this build
 
@@ -27,14 +27,16 @@ The school desk has an approval queue, a private review history and a bilingual 
 
 ## Run in a fresh checkout
 
-Use 64-bit Python 3.12 and a modern browser. No AWS account or Node build is needed for local use. Start in the repository root.
+Use 64-bit Python 3.12 and a modern browser. No AWS account or Node build is needed. Start in the repository root. Install the dependencies in a virtual environment. The recommended demo uses AWS's DynamoDB Local, Cedar, Boto3 and Lambda Powertools on your own computer.
+
+Install Java 17 or newer and download/extract [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html), verifying the published checksum. Pass the extracted directory to the launcher. It starts a fresh in-memory database, starts the loopback server, isolates AWS credentials, disables local database telemetry and stops both processes when you quit. Use a trusted computer; keep ports 8000 and 8787 private. No AWS services are provisioned.
 
 **Windows PowerShell**
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe src/local.py
+.\.venv\Scripts\python.exe tools/local_aws.py --ddb-dir "C:\path\to\dynamodb-local"
 ```
 
 **Linux or macOS**
@@ -43,17 +45,17 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-python src/local.py
+python tools/local_aws.py --ddb-dir /path/to/dynamodb-local
 ```
 
-Open [127.0.0.1:8787](http://127.0.0.1:8787/). The loopback server uses simulated roles and writes to school.sqlite. Keep it private. Set SCHOOL_DB to a fresh path to start over without losing a prior run. In the commands below, use your virtual environment's Python.
+Open [the family desk](http://127.0.0.1:8787/) or [school desk](http://127.0.0.1:8787/staff). The system label confirms DynamoDB Local and simulated roles. Every restart resets the demonstration. For the SQLite-only fallback, run `python src/local.py` instead; it writes to school.sqlite (or the path specified by SCHOOL_DB). Use your virtual environment's Python for every command below. Do not expose the demo server publicly.
 
 ## Try the hard case
 
 1. Open [School desk](http://127.0.0.1:8787/staff). Start with the Budaun order issued 23 January 2024. The invented forward claims holidays for classes 1–12 on 24–27 January. Select a cell to inspect its evidence. The checker flags **32 of 48** class and date combinations. No decision about opening on the 25th or 26th follows from this order.
 2. Try approving that draft with the demo reviewer. Cedar denies it. Select only the two named dates. Eight claims about classes 9–12 still lack support.
 3. Choose **Match the order**, select online teaching for senior classes and review the original PDF. Confirm the checkbox and publish. **Family view** now shows a holiday for Class 6 and an online lesson for Class 10 on the 24th.
-4. Open the family link in another tab. Change the schedule to the permitted on-campus window and publish again. The shared /staff family view checks for updates every six seconds while visible. The public landing page checks when loaded, on input changes and on return to the tab. A reviewer with the earlier revision must reload.
+4. Open the family link in another tab. Change the schedule to the permitted on-campus window and publish again. The shared /staff family view checks for updates every six seconds while visible and clears old schedule details and audio if the check fails. The public landing page checks when loaded, on input changes and on return to the tab. A reviewer with the earlier revision must reload.
 5. Switch to Kanpur Nagar, 6 January 2025. A genuine five-day range supports 40 combinations for classes 1–8. Switch to a council school to see why the same answer cannot be applied there.
 
 ### Check a document
@@ -94,33 +96,33 @@ flowchart TD
 
 | Component | Evidence |
 | --- | --- |
-| Cedar via cedarpy, AWS Lambda Powertools and Boto3 | Used in local runs. The same application handles HTTP API payloads. |
-| DynamoDB Local | Tested with competing writers and used for the recorded demonstration. SQLite is the simple fallback. |
+| Cedar via cedarpy, AWS Lambda Powertools and Boto3 | Open-source tools used in local runs. Powertools emits structured, privacy-bounded request and decision logs. The same application handles HTTP API payloads. |
+| DynamoDB Local | AWS-provided local database emulator, independently checked with Boto3 after competing writes and withdrawal. SQLite is the simple fallback. |
 | Lambda, API Gateway, Cognito, IAM, DynamoDB, S3 and CloudWatch | Defined in [AWS SAM](template.yaml). Handler and storage tested locally with simulated cloud services. Account deployment is pending. |
 | EventBridge Pipes, SQS and a separate worker | Optional private ledger. Delivery tests use simulated AWS endpoints. No outbound notifications. |
 | Amazon Textract, Bedrock and Polly | Optional document transcription and Hindi audio. SDK requests tested with stubs. Both cloud features default to off. Browser speech depends on available voices. |
 
 ## Reproduce the checks
 
-Run `python -m pytest -q`. Without DynamoDB Local the concurrent DynamoDB test skips. For the full suite, download [DynamoDB Local](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html) and run the following in its extracted directory on a trusted machine with Java 17 or later.
+Each command below starts its own clean DynamoDB Local database and discards it on exit. Replace the directory with your extracted copy. Stop other processes using ports 8000 and 8787 first.
 
 ```sh
-java "-Djava.library.path=./DynamoDBLocal_lib" -jar DynamoDBLocal.jar -sharedDb -inMemory -port 8000 -disableTelemetry
+python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode verify
+python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode tests
+python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode benchmark
 ```
 
-In the application shell set `export DDB_LOCAL=http://127.0.0.1:8000` or `$env:DDB_LOCAL="http://127.0.0.1:8000"` in PowerShell. Run the tests again. The suite writes a demo revision. Restart the in-memory database before starting the app for a fresh browser walkthrough.
+The first command runs a real HTTP-to-Cedar-to-DynamoDB Local workflow, checks 15 scenarios and independently reads the committed record. The second runs the regression suite, including the actual DynamoDB race test. A separate `python -m pytest -q` run without DynamoDB Local skips that single integration test.
 
-For the optional browser test, start the app against fresh data. In a second shell run these commands from the repository root.
+For the browser suite:
 
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
-python tools/browser_smoke.py
-python tools/offline.py Kal_School_Hai_Pilot.html
-python tools/family_smoke.py Kal_School_Hai_Pilot.html
+python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode browser
 ```
 
-The first browser test publishes two schedules, withdraws the second and checks both views at six widths. The second checks both languages and all study sequences online and offline. Pass `--original originals/bd24.pdf` to include the original on-device PDF check in the second test. See the [measurement notes](docs/PILOT.md) for the local latency benchmark and the separate human study protocol.
+This checks the served and offline family views, stale staff approvals, automatic corrections, temporary connection loss and recovery, full withdrawal, Hindi and English, scope boundaries and six viewport widths. Download the original Budaun PDF via `python tools/fetch.py` before running it to also exercise exact PDF matching. See [release evidence](docs/RELEASE.md) and the separate [human study protocol](docs/PILOT.md).
 
 ## Credits and AI assistance
 
