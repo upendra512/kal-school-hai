@@ -21,7 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def free_port(port):
     with socket.socket() as sock:
         try:
+            # On POSIX, recently closed loopback connections may still be in
+            # TIME_WAIT. Match the server's reusable bind, then listen to
+            # distinguish an active listener from a harmless closed connection.
+            if os.name != "nt":
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind(("127.0.0.1", port))
+            sock.listen(1)
         except OSError as exc:
             raise SystemExit(
                 f"Port {port} is already in use. Stop the other local service first."

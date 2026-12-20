@@ -10,10 +10,10 @@ import boto3
 ROOT = "http://127.0.0.1:8787/api/"
 
 
-def call(route, body=None):
+def call(route, body=None, *, raw=None):
     request = Request(
         ROOT + route,
-        data=None if body is None else json.dumps(body).encode(),
+        data=raw if raw is not None else None if body is None else json.dumps(body).encode(),
         headers={"Content-Type": "application/json"},
     )
     try:
@@ -73,9 +73,25 @@ def verify():
         "Cedar denies non-reviewer",
         call("review", {**valid, "demoRole": "viewer"})[0] == 403,
     )
+    checked(
+        "duplicate JSON approval fields are rejected",
+        call("review", raw=(json.dumps(valid)[:-1] + ', "version": 0}').encode())[0] == 400,
+    )
+    checked(
+        "invalid household grade is rejected",
+        call("household", {**query, "grades": [True, 10]})[0] == 400,
+    )
+    checked(
+        "unknown POST endpoint returns 404",
+        call("not-a-route", {"id": doc["id"]})[0] == 404,
+    )
     checked("denials do not mutate data", household(0, ["holiday", "choice"]))
     first_status, first = call("review", valid)
     checked("Cedar permits exact scope", first_status == 200 and not first["replay"])
+    checked(
+        "approval response excludes private audit metadata",
+        all(k not in first["notice"] for k in ("receipt", "actor", "snapshot")),
+    )
     checked("two children share one revision", household(1, ["holiday", "online"]))
     status, retry = call("review", valid)
     checked(

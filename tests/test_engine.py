@@ -205,3 +205,46 @@ def test_racing_retries_save_one_revision(tmp_path):
     assert all(r["statusCode"] == 200 for r in results)
     assert sum(not json.loads(r["body"])["replay"] for r in results) == 1
     assert db.read("bd24/regular")["version"] == 1
+
+
+@pytest.mark.skipif(not os.getenv("DDB_LOCAL"), reason="Requires isolated DynamoDB Local")
+def test_dynamo_racing_identical_retries():
+    db = connect()
+    prior = db.read("bd24/regular")["version"]
+    payload = {**VALID, "version": prior, "requestId": "dynamo-identical-race"}
+    sync = Barrier(6)
+
+    def approve(_):
+        sync.wait()
+        result = review(payload, STAFF, db)
+        return result["statusCode"], json.loads(result["body"])
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(approve, range(6)))
+    assert all(code == 200 for code, _ in results)
+    assert sum(not body["replay"] for _, body in results) == 1
+    assert db.read("bd24/regular")["version"] == prior + 1
+
+
+@pytest.mark.skipif(not os.getenv("DDB_LOCAL"), reason="Requires isolated DynamoDB Local")
+def test_dynamo_history_retains_latest_twenty():
+    db = connect()
+    key = "bd24/council"
+    prior = db.read(key)["version"]
+    for index in range(23):
+        result = review(
+            {
+                **VALID,
+                "school": "council",
+                "version": prior + index,
+                "mode": "online" if index % 2 else "campus",
+            },
+            STAFF,
+            db,
+        )
+        assert result["statusCode"] == 200
+    record = db.read(key)
+    assert record["version"] == prior + 23
+    assert [r["version"] for r in record["history"]] == list(
+        range(prior + 23, prior + 3, -1)
+    )
