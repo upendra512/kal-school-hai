@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1190" viewBox="0 0 1520 1190" role="img" aria-labelledby="title desc"><title id="title">Kal School Hai? — verified local system and planned AWS cloud architecture</title><desc id="desc">Archived scope and untrusted claims are compared, Cedar checks publication authorization, DynamoDB Local enforces compare and swap, and family answers use a consistent committed read. A separate pending AWS SAM deployment uses API Gateway, Cognito, Lambda, S3, DynamoDB and optional event and media services; it has never been deployed.</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#526a81"/></marker><marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#197353"/></marker><marker id="red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ad4c38"/></marker></defs>
+<rect x="0" y="0" width="1520" height="1190" rx="0" fill="#f6f9fc" stroke="none" stroke-width="1.5"/>
+<text x="38" y="49" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#152c42" text-anchor="start">Kal School Hai?   |   System architecture</text>
+<text x="38" y="82" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#334e68" text-anchor="start">Evidence first. Authorize publication. Read the latest committed revision.</text>
+<rect x="30" y="106" width="1460" height="561" rx="16" fill="#ffffff" stroke="#8bbba6" stroke-width="2"/>
+<rect x="52" y="125" width="177.6" height="30" rx="15" fill="#dcf5e7" stroke="none" stroke-width="1.5"/>
+<text x="64" y="146" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#176546" text-anchor="start">VERIFIED LOCALLY</text>
+<text x="52" y="186" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#15364c" text-anchor="start">Historical notice replay · loopback HTTP · simulated staff identities</text>
+<text x="52" y="213" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#334e68" text-anchor="start">Cedar, Boto3, Lambda Powertools and a real AWS DynamoDB Local emulator</text>
+<rect x="55" y="247" width="268" height="113" rx="10" fill="#ffffff" stroke="#a6b8c9" stroke-width="1.5"/>
+<text x="71" y="277" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#19334f" text-anchor="start">Untrusted school draft</text>
+<text x="71" y="302" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Paste or inspect upload</text>
+<text x="71" y="324" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Class, date, grade, scope</text>
+<rect x="55" y="387" width="268" height="125" rx="10" fill="#f1f5f9" stroke="#9aafc4" stroke-width="1.5"/>
+<text x="71" y="417" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#334e68" text-anchor="start">Reviewed source index</text>
+<text x="71" y="442" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">4 district orders with SHA-256</text>
+<text x="71" y="464" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">26 scoped calendars, separate</text>
+<text x="71" y="486" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Archive is not a current feed</text>
+<rect x="385" y="247" width="283" height="150" rx="10" fill="#ffffff" stroke="#a6b8c9" stroke-width="1.5"/>
+<text x="401" y="277" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#19334f" text-anchor="start">Deterministic verifier</text>
+<text x="401" y="302" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Rebuild class × date grid</text>
+<text x="401" y="324" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Compare to reviewed clauses</text>
+<text x="401" y="346" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Unknown date → unknown</text>
+<text x="401" y="368" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Require full scope to publish</text>
+<rect x="733" y="247" width="294" height="150" rx="10" fill="#ecf8f1" stroke="#69aa8c" stroke-width="1.5"/>
+<text x="749" y="277" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#155c42" text-anchor="start">Cedar authorization</text>
+<text x="749" y="302" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Simulated district reviewer</text>
+<text x="749" y="324" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Explicit review + permitted mode</text>
+<text x="749" y="346" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Source digest + revision</text>
+<text x="749" y="368" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Deny by default</text>
+<rect x="1092" y="247" width="367" height="150" rx="10" fill="#ecf8f1" stroke="#69aa8c" stroke-width="1.5"/>
+<text x="1108" y="277" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#155c42" text-anchor="start">Boto3 → DynamoDB Local</text>
+<text x="1108" y="302" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Conditional PutItem (compare-and-swap)</text>
+<text x="1108" y="324" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">One order / school-category key</text>
+<text x="1108" y="346" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Revision history, no child identities</text>
+<text x="1108" y="368" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Stale or losing write → HTTP 409</text>
+<path d="M323 303 H385" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arr)"/>
+<path d="M323 447 H354 V358 H385" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arr)"/>
+<path d="M668 323 H733" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arr)"/>
+<path d="M1027 323 H1092" fill="none" stroke="#197353" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#green)"/>
+<text x="1057" y="309" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#197353" text-anchor="middle">Allow</text>
+<path d="M880 397 V423 H711 V444" fill="none" stroke="#ad4c38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#red)"/>
+<rect x="385" y="444" width="326" height="79" rx="10" fill="#f1f5f9" stroke="#9aafc4" stroke-width="1.5"/>
+<text x="401" y="474" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#334e68" text-anchor="start">Fail closed</text>
+<text x="401" y="499" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">403 denied / 409 stale; reload &amp; review</text>
+<rect x="1092" y="439" width="367" height="118" rx="10" fill="#ecf8f1" stroke="#69aa8c" stroke-width="1.5"/>
+<text x="1108" y="469" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#155c42" text-anchor="start">Family response</text>
+<text x="1108" y="494" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Single consistent GetItem via Boto3</text>
+<text x="1108" y="516" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Combine source clause + saved revision</text>
+<text x="1108" y="538" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Two sibling answers · Hindi / English</text>
+<path d="M1276 397 V439" fill="none" stroke="#197353" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#green)"/>
+<path d="M323 486 H344 V544 H1062 V500 H1092" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arr)"/>
+<text x="737" y="537" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" fill="#526a81" text-anchor="middle">Archived clause (independent of school schedule)</text>
+<rect x="55" y="573" width="1404" height="74" rx="10" fill="#edf4f8" stroke="none" stroke-width="1.5"/>
+<text x="73" y="599" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#334e68" text-anchor="start">Shared request logging · AWS Lambda Powertools</text>
+<text x="73" y="623" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Bounded route, status, latency and review checks; no raw forward or child data.</text>
+<text x="785" y="599" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#334e68" text-anchor="start">Offline HTML — separate archival replay</text>
+<text x="785" y="623" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">On-device PDF match; no live revision feed or publishing rights.</text>
+<rect x="30" y="690" width="1460" height="460" rx="16" fill="#ffffff" stroke="#dcad66" stroke-width="2"/>
+<rect x="52" y="709" width="292.8" height="30" rx="15" fill="#fff0d8" stroke="none" stroke-width="1.5"/>
+<text x="64" y="730" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#8b5614" text-anchor="start">PLANNED CLOUD · NOT DEPLOYED</text>
+<text x="52" y="769" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#15364c" text-anchor="start">AWS SAM / CloudFormation template</text>
+<text x="52" y="796" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#334e68" text-anchor="start">Same Python rules and Cedar policy; AWS managed resources remain unverified.</text>
+<rect x="55" y="822" width="268" height="100" rx="10" fill="#fff8ed" stroke="#d7ab60" stroke-width="1.5"/>
+<text x="71" y="852" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#825311" text-anchor="start">HTTPS browser + staff</text>
+<text x="71" y="877" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">API Gateway HTTP API</text>
+<text x="71" y="899" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Cognito JWT on staff routes</text>
+<rect x="385" y="822" width="283" height="100" rx="10" fill="#fff8ed" stroke="#d7ab60" stroke-width="1.5"/>
+<text x="401" y="852" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#825311" text-anchor="start">Lambda handler</text>
+<text x="401" y="877" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Same shared app + Cedar</text>
+<text x="401" y="899" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">IAM-scoped access; Powertools</text>
+<rect x="733" y="822" width="294" height="100" rx="10" fill="#fff8ed" stroke="#d7ab60" stroke-width="1.5"/>
+<text x="749" y="852" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#825311" text-anchor="start">Private S3 snapshot</text>
+<text x="749" y="877" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Pre-commit candidate record</text>
+<text x="749" y="899" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">May be orphaned on conflict</text>
+<rect x="1092" y="822" width="367" height="100" rx="10" fill="#fff8ed" stroke="#d7ab60" stroke-width="1.5"/>
+<text x="1108" y="852" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#825311" text-anchor="start">DynamoDB (authoritative)</text>
+<text x="1108" y="877" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Conditional PutItem + consistent GetItem</text>
+<text x="1108" y="899" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Revision is committed only here</text>
+<path d="M323 871 H385" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arr)"/>
+<path d="M668 871 H733" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arr)"/>
+<path d="M1027 871 H1092" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arr)"/>
+<path d="M1276 822 V806 H527 V822" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arr)"/>
+<text x="919" y="802" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#526a81" text-anchor="middle">Consistent read</text>
+<rect x="55" y="956" width="268" height="112" rx="10" fill="#f1f5f9" stroke="#9aafc4" stroke-width="1.5"/>
+<text x="71" y="986" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#334e68" text-anchor="start">Optional media · off</text>
+<text x="71" y="1011" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Textract / Bedrock / Polly</text>
+<text x="71" y="1033" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">SDK contracts tested with stubs</text>
+<text x="71" y="1055" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">No live model invocation</text>
+<rect x="385" y="956" width="283" height="112" rx="10" fill="#f1f5f9" stroke="#9aafc4" stroke-width="1.5"/>
+<text x="401" y="986" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#334e68" text-anchor="start">CloudWatch logs</text>
+<text x="401" y="1011" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Bounded request/decision logs</text>
+<text x="401" y="1033" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Planned in cloud; local logs exist</text>
+<text x="401" y="1055" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">No child identifiers</text>
+<path d="M435 922 V956" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arr)"/>
+<path d="M478 922 V937 H190 V956" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arr)"/>
+<rect x="733" y="956" width="726" height="112" rx="10" fill="#f1f5f9" stroke="#9aafc4" stroke-width="1.5"/>
+<text x="749" y="986" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#334e68" text-anchor="start">Optional internal event delivery · off</text>
+<text x="749" y="1011" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">DynamoDB key stream → EventBridge Pipes → encrypted SQS → Lambda worker</text>
+<text x="749" y="1033" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Re-read committed revision → monotonic private ledger; retries → DLQ</text>
+<text x="749" y="1055" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#334e68" text-anchor="start">Simulated endpoints only. No outbound contact to parents.</text>
+<path d="M1276 922 V956" fill="none" stroke="#526a81" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6" marker-end="url(#arr)"/>
+<rect x="55" y="1092" width="1404" height="40" rx="8" fill="#fdf1df" stroke="none" stroke-width="1.5"/>
+<text x="73" y="1118" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#825311" text-anchor="start">Evidence boundary: SAM lint + package smoke, Moto / SDK contract tests ≠ live cloud deployment.  No live AWS resources provisioned.</text>
+<text x="38" y="1176" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#526a81" text-anchor="start">WINTER HACKS 2026  ·  Architecture reflects the December 20 verified release.  Not a current school-closure service.</text>
+</svg>
