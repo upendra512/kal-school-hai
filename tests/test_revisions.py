@@ -42,6 +42,7 @@ def test_withdrawal_reverts_to_order_and_keeps_private_audit(tmp_path, monkeypat
         "custom:district": "Kanpur Nagar",
         "custom:reviewer": "yes",
         "token_use": "id",
+        "sub": "synthetic-reviewer-subject",
     }
     assert api("audit", VALID, **claims)[0] == 403
     claims["custom:district"] = "Budaun"

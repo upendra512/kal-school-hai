@@ -28,7 +28,7 @@ RISK = re.compile(
 
 def inspect(text, source, truncated=False, uncertain=False):
     require(
-        isinstance(text, str) and 0 < len(text.strip()) <= 6000,
+        isinstance(text, str) and 0 < len(text) <= 6000 and bool(text.strip()),
         "Use 1 to 6000 characters.",
     )
     doc = order(source)

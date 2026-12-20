@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 from datetime import UTC, datetime
@@ -16,9 +17,11 @@ from engine import (
     BASE,
     DOCS,
     MODES,
+    NAMES,
     RULE,
     directory,
     evaluate,
+    expand,
     family,
     order,
     parse,
@@ -31,6 +34,7 @@ from storage import connect
 
 LOG = Logger(service="kal-school-hai")
 database = lru_cache(maxsize=1)(connect)
+MAX_BODY = 3_500_000
 STATIC = {
     "/": ("home.html", "text/html"),
     "/study.js": ("study.js", "text/javascript"),
@@ -64,22 +68,79 @@ def answer(code, value, mime="application/json"):
 
 
 def public_notice(record):
-    safe = {k: v for k, v in record.items() if k not in {"receipt", "actor"}}
-    if "history" in safe:
+    visible = {"version", "mode", "event", "time", "order", "sha256", "invalidated"}
+    safe = {k: v for k, v in record.items() if k in visible}
+    if "history" in record:
         safe["history"] = [
-            {k: v for k, v in item.items() if k not in {"actor", "snapshot"}}
-            for item in safe["history"]
+            {k: v for k, v in item.items() if k in visible}
+            for item in record["history"]
         ]
     return safe
+
+
+def request_body(event):
+    """Accept only an unambiguous, bounded UTF-8 JSON object."""
+
+    def unique(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError("Duplicate JSON field")
+            obj[key] = value
+        return obj
+
+    def finite(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError("Non-finite JSON number")
+        return number
+
+    try:
+        raw = event.get("body")
+        require(isinstance(raw, str) and len(raw) <= MAX_BODY)
+        encoded = event.get("isBase64Encoded", False)
+        require(type(encoded) is bool)
+        if encoded:
+            raw = base64.b64decode(raw, validate=True).decode("utf-8")
+        require(len(raw.encode("utf-8")) <= MAX_BODY)
+        data = json.loads(
+            raw, object_pairs_hook=unique, parse_float=finite, parse_constant=finite
+        )
+        require(type(data) is dict)
+        # Escaped lone surrogates can parse successfully but cannot be encoded
+        # in a UTF-8 response or stored as a valid document.
+        json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        return data
+    except (ValueError, UnicodeError, RecursionError, OverflowError) as exc:
+        raise ValueError("Use a valid UTF-8 JSON object with unique fields.") from exc
+
+
+def reviewer_identity(context):
+    """The gateway validates the JWT; the handler still checks its staff claims."""
+    auth = context.get("authorizer")
+    jwt = auth.get("jwt") if isinstance(auth, dict) else None
+    claims = jwt.get("claims") if isinstance(jwt, dict) else None
+    if not isinstance(claims, dict):
+        claims = {}
+    subject = claims.get("sub")
+    district = claims.get("custom:district")
+    reviewer = (
+        claims.get("token_use") == "id"
+        and claims.get("custom:reviewer") == "yes"
+        and isinstance(subject, str)
+        and re.fullmatch("[A-Za-z0-9-]{1,128}", subject) is not None
+        and isinstance(district, str)
+        and district in NAMES
+    )
+    return {"reviewer": reviewer, "district": district if reviewer else ""}, subject
 
 
 def review(payload, user, store, bucket=None, subject="local"):
     doc = order(payload.get("id"))
     check = evaluate(payload)
     key = doc["id"] + "/" + payload["school"]
-    prior = store.read(key)
     version = payload.get("version")
-    require(type(version) == int and version >= 0)
+    require(type(version) == int and 0 <= version < 2**53 - 1)
     mode = payload.get("mode")
     request_id = payload.get("requestId")
     receipt = None
@@ -91,6 +152,8 @@ def review(payload, user, store, bucket=None, subject="local"):
         # Only the immediately preceding, identical operation can be replayed.
         serial = json.dumps([subject, payload], sort_keys=True, separators=(",", ":"))
         receipt = hashlib.sha256(serial.encode()).hexdigest()
+
+    prior = store.read(key)
 
     def repeated(item):
         return bool(
@@ -200,14 +263,9 @@ def dispatch(event, local=False):
                 "bedrock": not local and bool(os.getenv("MODEL_ID")),
             },
         )
-    if method != "POST":
+    if method != "POST" or path not in POST_ROUTES:
         return answer(404, {"error": "Route not found"})
-    raw = event.get("body") or "{}"
-    require(len(raw) <= 3500000)
-    if event.get("isBase64Encoded"):
-        raw = base64.b64decode(raw, validate=True)
-    data = json.loads(raw)
-    require(type(data) is dict)
+    data = request_body(event)
     if path == "/api/inspect":
         return answer(
             200,
@@ -224,12 +282,7 @@ def dispatch(event, local=False):
         return answer(200, parsed)
     if path == "/api/check":
         return answer(200, evaluate(data))
-    claims = rc.get("authorizer", {}).get("jwt", {}).get("claims", {})
-    user = {
-        "reviewer": claims.get("token_use") == "id"
-        and claims.get("custom:reviewer") == "yes",
-        "district": claims.get("custom:district", ""),
-    }
+    user, subject = reviewer_identity(rc)
     if path == "/api/extract":
         if not local and not user["reviewer"]:
             return answer(403, {"error": "Reviewer access required."})
@@ -271,15 +324,18 @@ def dispatch(event, local=False):
                 "reviewer": data.get("demoRole") == "reviewer",
                 "district": doc["district"],
             }
+        elif not (user["reviewer"] and user["district"] == doc["district"]):
+            return answer(403, {"error": "District reviewer required."})
         return review(
             data,
             user,
             database(),
             None if local else os.environ["BUCKET"],
-            "local" if local else claims.get("sub", ""),
+            "local" if local else subject,
         )
     if path in ("/api/family", "/api/voice", "/api/household"):
         require(data.get("school") in ("regular", "council"))
+        expand(data.get("day"), data.get("day"), "pair")
         if path == "/api/household":
             grades = data.get("grades")
             require(
@@ -292,6 +348,19 @@ def dispatch(event, local=False):
                     409,
                     {"error": "Source changed. Refresh to view the revised document."},
                 )
+        else:
+            grade = data.get("grade")
+            require(type(grade) is int and 1 <= grade <= 12)
+        if path == "/api/voice":
+            require(not local and os.getenv("POLLY") == "true", "Use device speech.")
+            if (
+                type(data.get("version")) is not int
+                or data["version"] < 0
+                or data.get("sha256") != doc["sha256"]
+            ):
+                return answer(
+                    409, {"error": "Refresh the displayed answer before listening."}
+                )
         notice = database().read(doc["id"] + "/" + data["school"])
         if notice.get("sha256", doc["sha256"]) != doc["sha256"]:
             notice = {
@@ -301,27 +370,22 @@ def dispatch(event, local=False):
                 "invalidated": True,
             }
         notice = public_notice(notice)
-        notice.pop("snapshot", None)
         if path == "/api/household":
             children = [
                 family(doc, data.get("day"), g, data["school"], notice["mode"])
                 for g in grades
             ]
-            return answer(200, {"notice": public_notice(notice), "children": children})
+            return answer(200, {"notice": notice, "children": children})
         info = family(
             doc, data.get("day"), data.get("grade"), data.get("school"), notice["mode"]
         )
         if path == "/api/voice":
-            require(not local and os.getenv("POLLY") == "true", "Use device speech.")
-            if "version" in data and (
-                data["version"] != notice["version"]
-                or data.get("sha256") != doc["sha256"]
-            ):
+            if data["version"] != notice["version"]:
                 return answer(
                     409, {"error": "Refresh the displayed answer before listening."}
                 )
             return answer(200, speech(info["hi"]), "audio/mpeg")
-        return answer(200, {"notice": public_notice(notice), "info": info})
+        return answer(200, {"notice": notice, "info": info})
     return answer(404, {"error": "Route not found"})
 
 
@@ -352,6 +416,7 @@ ROUTES = frozenset(
         "/api/extract",
     }
 )
+POST_ROUTES = ROUTES - {"/api/boot", "/api/directory"}
 
 
 def logged_request(event, local=False):

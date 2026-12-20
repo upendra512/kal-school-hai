@@ -38,9 +38,16 @@ def order(key):
 
 def expand(start, end, kind):
     require(
-        isinstance(start, str) and isinstance(end, str) and kind in ("pair", "range")
+        isinstance(start, str)
+        and isinstance(end, str)
+        and len(start) == len(end) == 10
+        and kind in ("pair", "range"),
+        "Choose valid calendar dates.",
     )
-    a, b = date.fromisoformat(start), date.fromisoformat(end)
+    try:
+        a, b = date.fromisoformat(start), date.fromisoformat(end)
+    except ValueError as exc:
+        raise ValueError("Choose valid calendar dates.") from exc
     require(
         0 <= (b - a).days <= 30 and a.isoformat() == start and b.isoformat() == end,
         "Choose up to 31 days in chronological order.",

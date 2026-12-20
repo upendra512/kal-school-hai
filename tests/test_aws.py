@@ -36,6 +36,7 @@ def test_cloud_handler(monkeypatch):
                     "jwt": {
                         "claims": {
                             "token_use": "id",
+                            "sub": "synthetic-staff-subject",
                             "custom:district": "Budaun",
                             "custom:reviewer": "yes",
                         }
@@ -48,9 +49,13 @@ def test_cloud_handler(monkeypatch):
         assert first["statusCode"] == 200
         assert app.handler(event, None)["statusCode"] == 409
         info = json.loads(first["body"])["notice"]
+        assert all(k not in info for k in ("actor", "receipt", "snapshot"))
+        audit = app.handler({**event, "rawPath": "/api/audit"}, None)
+        assert audit["statusCode"] == 200
+        snapshot = json.loads(audit["body"])["history"][0]["snapshot"]
         assert (
             json.load(
-                s3.get_object(Bucket="test-ksh-archive", Key=info["snapshot"])["Body"]
+                s3.get_object(Bucket="test-ksh-archive", Key=snapshot)["Body"]
             )["mode"]
             == "online"
         )
