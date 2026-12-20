@@ -6,6 +6,19 @@ Kal School Hai? lets a school check a forwarded holiday message before sharing i
 
 > Archive demo only. The four Uttar Pradesh district orders are historical. The school choices and forwarded messages are fictional examples. Always confirm current arrangements with the school or district.
 
+## Winter Hacks 2026 — judge's quick review
+
+**Working local AWS implementation:** Cedar evaluates publication policies, Boto3 performs conditional writes and consistent reads against DynamoDB Local, and AWS Lambda Powertools records privacy-bounded outcomes. Cloud deployment is pending; the validated SAM template is ready for later activation.
+
+| Reproducible release evidence | Result |
+| --- | --- |
+| Automated regression tests | 177 passed |
+| Independent local AWS integration scenarios | 15 passed |
+| Archived source PDF digests | 30 matched |
+| Warm local household-read benchmark | 1,000 correct responses; p95 9.97 ms |
+
+Start with the submitted demo video, [submission write-up](SUBMISSION.md) and [release evidence](docs/RELEASE.md). To reproduce the end-to-end workflow, follow the [local setup](#run-in-a-fresh-checkout) and [hard-case walkthrough](#try-the-hard-case). The demo uses historical orders and simulated staff roles; real-world impact and live cloud operation have not yet been validated.
+
 ## Try it in a minute
 
 Open the family desk after [starting the app](#run-in-a-fresh-checkout). No sign-in is required. Choose **Take a 60-second tour** to try both corrections, an outdated forward and a simulated revision. Select **25 Jan**, then **27 Jan**. Watch the two siblings get different answers. Expand **Check a forward**. Try changing the dates and the classes in the sample independently. Then select **School desk** to inspect individual claims or try publication locally.
