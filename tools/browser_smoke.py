@@ -81,6 +81,16 @@ with sync_playwright() as pl:
     family = browser.new_page()
     family.goto(page.url)
     expect(family.locator("#cards")).to_contain_text("Online · demo")
+    # A lost connection must not leave old schedules or revision history visible.
+    expect(family.locator("#history")).to_contain_text("Revision 1")
+    family.route("**/api/household", lambda route: route.abort())
+    expect(family.locator("#familyStatus")).to_contain_text(
+        "Could not confirm", timeout=13000
+    )
+    expect(family.locator("#cards article")).to_have_count(0)
+    expect(family.locator("#history p")).to_have_count(0)
+    family.unroute("**/api/household")
+    expect(family.locator("#cards")).to_contain_text("Online · demo", timeout=13000)
     click("#schoolTab")
     check("#version", "Revision 1")
     click("#fix")

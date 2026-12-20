@@ -61,7 +61,10 @@ async function api(path, data, review = false) {
       }
     : {};
   if (review && token) opts.headers.Authorization = "Bearer " + token;
-  const res = await fetch("/api/" + path, opts);
+  const res = await fetch("/api/" + path, {
+    ...opts,
+    signal: AbortSignal.timeout(path === "extract" ? 30000 : 8000),
+  });
   if (path === "voice" && res.ok) return res.blob();
   const reply = await res.json();
   if (!res.ok && !reply.decision)
@@ -253,6 +256,7 @@ async function selectOrder() {
   if (screen === "family") await family();
 }
 function show(screenName) {
+  stopFamilySpeech();
   screen = screenName;
   let f = screen === "family";
   $("desk").hidden = $("editor").hidden = $("review").hidden = f;
@@ -284,14 +288,31 @@ function shareURL() {
   });
   return url.href;
 }
+let speechEpoch = 0,
+  familyAudio,
+  familyAudioURL;
+function stopFamilySpeech() {
+  speechEpoch++;
+  window.speechSynthesis?.cancel();
+  familyAudio?.pause();
+  if (familyAudioURL) URL.revokeObjectURL(familyAudioURL);
+  familyAudioURL = null;
+}
 async function listen(p, info, button) {
+  stopFamilySpeech();
+  const epoch = speechEpoch;
   button.disabled = true;
   try {
     if (boot.polly) {
-      const link = URL.createObjectURL(await api("voice", p));
-      const player = new Audio(link);
-      player.onended = () => URL.revokeObjectURL(link);
-      await player.play();
+      const blob = await api("voice", p);
+      if (epoch !== speechEpoch || !button.isConnected || screen !== "family")
+        return;
+      familyAudioURL = URL.createObjectURL(blob);
+      familyAudio = new Audio(familyAudioURL);
+      familyAudio.onended = () => {
+        if (epoch === speechEpoch) stopFamilySpeech();
+      };
+      await familyAudio.play();
     } else {
       const voices = window.speechSynthesis?.getVoices() || [],
         voice = voices.find((v) => v.lang.startsWith("hi"));
@@ -306,17 +327,25 @@ async function listen(p, info, button) {
       speechSynthesis.speak(u);
     }
   } catch (e) {
-    warn(e.message);
+    if (epoch === speechEpoch) {
+      stopFamilySpeech();
+      warn(e.message);
+    }
   } finally {
     button.disabled = false;
   }
 }
-let lastSeen = "";
+let lastSeen = "",
+  familyInFlight = 0;
 async function family(poll = false) {
+  if (poll && familyInFlight) return;
   let seq = ++familySeq;
+  familyInFlight = seq;
   const queries = [query(+val("child1")), query(+val("child2"))];
   if (!poll) {
+    stopFamilySpeech();
     $("cards").replaceChildren();
+    $("history").replaceChildren();
     $("familyStatus").textContent = "Checking the latest revision…";
     history.replaceState(null, "", shareURL());
     lastSeen = "";
@@ -328,8 +357,14 @@ async function family(poll = false) {
       sha256: doc.sha256,
     });
     if (seq !== familySeq || screen !== "family") return;
-    const stamp = doc.id + "-" + notice.version;
+    const stamp = JSON.stringify([
+      doc.id,
+      notice.version,
+      notice.invalidated,
+      notice.mode,
+    ]);
     if (poll && stamp === lastSeen) return;
+    stopFamilySpeech();
     $("cards").replaceChildren();
     children.forEach((info, i) => {
       const box = node("article", "");
@@ -396,11 +431,15 @@ async function family(poll = false) {
   } catch (e) {
     if (seq === familySeq) {
       lastSeen = "";
+      stopFamilySpeech();
       $("cards").replaceChildren();
+      $("history").replaceChildren();
       $("familyStatus").textContent =
         "Could not confirm the current revision. Retrying…";
       warn(e.message);
     }
+  } finally {
+    if (familyInFlight === seq) familyInFlight = 0;
   }
 }
 let attempt;
