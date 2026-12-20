@@ -32,7 +32,8 @@ Open the family desk after [starting the app](#run-in-a-fresh-checkout). No sign
 
 ## How to evaluate this build
 
-* [System architecture](docs/ARCHITECTURE.md) and [design decisions](docs/DESIGN_DECISIONS.md)
+* [System architecture](docs/ARCHITECTURE.md), [full architecture diagram](docs/architecture.svg) and [design decisions](docs/DESIGN_DECISIONS.md)
+* [Open-source and source-document attribution](docs/ATTRIBUTION.md)
 * [Privacy controls](docs/SECURITY.md), [failure drills](docs/FAILURE_MODES.md), [capacity](docs/SCALABILITY.md) and [cost assumptions](docs/COST_ANALYSIS.md)
 * [OCR evaluation](evaluation/README.md), [local benchmark](benchmarks/household.json) and [human study status](docs/USER_VALIDATION.md)
 
@@ -86,19 +87,8 @@ Use the structured fields for other wording. Unmatched local files need Tesserac
 
 ## How decisions work
 
-```mermaid
-flowchart TD
-  A["Draft or transcription"] --> C["Class and date comparison"]
-  B["Reviewed district clauses"] --> C
-  C --> D["Cedar approval decision"]
-  E["Reviewer and revision"] --> D
-  D -->|Deny| F["Explain and revise"]
-  D -->|Allow| G["Conditional write"]
-  G -->|Conflict| F
-  G -->|Success| H["Versioned school schedule"]
-  B --> I["Family answers"]
-  H --> I
-```
+[![Verified local execution and separately labeled planned AWS cloud deployment](docs/architecture.svg)](docs/ARCHITECTURE.md)
+
 
 - The checker compares one order at a time. Missing dates, district mismatches, overlapping archive entries and separate council provisions block affected claims. A supported subset can be inspected. Publication requires the full reviewed holiday scope.
 - The family page displays the archived district rule independently of a school decision. Only an approved schedule can select an option for senior students. If the source hash changes, the previous timetable is withheld.
