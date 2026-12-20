@@ -43,4 +43,4 @@ The standalone HTML needs no server and contains the archival family demo. The o
 
 ## Remaining handoff
 
-Confirm the product with an actual walkthrough, collect any consented adult feedback without sharing identifying information, and produce a demo video that shows the working local AWS implementation. Follow the event submission rules. No video is part of this release and no submission has been made.
+The solo participant reports submitting the project to Winter Hacks on December 20, 2026, including a narrated demo under three minutes. The video is separate from the repository and package. Review the [architecture diagram](architecture.svg) alongside the submitted demo. Cloud activation remains pending. Collect only consented adult feedback; only genuine aggregate results should update [human validation](USER_VALIDATION.md). The existing benchmark and synthetic cases do not establish real-world impact.
