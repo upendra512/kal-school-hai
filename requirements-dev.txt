@@ -1,5 +1,5 @@
 -r src/requirements.txt
 pytest==9.2.0
 moto[dynamodb,s3]==5.2.7
-pypdfium2
-Pillow>=11
+pypdfium2==5.15.2
+Pillow==13.0.0

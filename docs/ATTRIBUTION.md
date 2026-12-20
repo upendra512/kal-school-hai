@@ -25,7 +25,7 @@ This page distinguishes the source material, software executed locally, simulate
 | [Tesseract](https://github.com/tesseract-ocr/tesseract) | External optional executable | Local OCR; fails safely when unavailable | Apache-2.0 |
 | [cfn-lint](https://github.com/aws-cloudformation/cfn-lint), [AWS SAM](https://github.com/aws/serverless-application-model) | cfn-lint 1.64.0; SAM transform in template | Cloud template validation and packaging specification | Upstream license notices |
 
-The project uses standard browser/system fonts in the app and its SVG architecture diagram. Python dependencies are installed from [requirements](../requirements-dev.txt), not vendored into this Git repository. A deployment package that contains dependency binaries retains their upstream distribution notices. For bundled/transitive packages, refer to the original distributions' license files. This attribution describes those dependencies; it does not grant a license on the project's own code.
+The project uses standard browser/system fonts in the app and its SVG architecture diagram. Python dependencies are installed from [requirements](../requirements-dev.txt), with browser and lint tools pinned in [requirements-verify.txt](../requirements-verify.txt), not vendored into this Git repository. A deployment package that contains dependency binaries retains their upstream distribution notices. For bundled/transitive packages, refer to the original distributions' license files. This attribution describes those dependencies; it does not grant a license on the project's own code.
 
 ## Managed AWS service status
 

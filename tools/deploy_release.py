@@ -3,12 +3,40 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+
+PARTS = {"lambda.zip", "template.yaml", "__main__.py", "tools/reviewer.py", "DEPLOY.md"}
+
+
+def verify_release(package, folder):
+    """Strict manifest and member checks; this detects corruption, not origin."""
+    names = package.namelist()
+    if len(names) != len(set(names)) or set(names) != PARTS | {"SHA256SUMS"}:
+        raise ValueError("Unexpected or duplicate release entries")
+    pins = {}
+    for line in package.read("SHA256SUMS").decode("utf-8").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  (.+)", line)
+        if not match:
+            raise ValueError("Invalid release checksum manifest")
+        digest, name = match.groups()
+        if name not in PARTS or name in pins:
+            raise ValueError("Unexpected or duplicate checksum entry")
+        pins[name] = digest
+    if pins.keys() != PARTS:
+        raise ValueError("Incomplete release manifest")
+    for name, digest in pins.items():
+        raw = package.read(name)
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise ValueError("Checksum mismatch for " + name)
+        if name in ("lambda.zip", "template.yaml"):
+            (Path(folder) / name).write_bytes(raw)
 
 
 def main():
@@ -25,16 +53,10 @@ def main():
         tempfile.TemporaryDirectory() as folder,
         zipfile.ZipFile(sys.argv[0]) as package,
     ):
-        entries = package.read("SHA256SUMS").decode().splitlines()
-        pins = {line.split()[1]: line.split()[0] for line in entries}
-        if not {"lambda.zip", "template.yaml"} <= pins.keys():
-            raise SystemExit("Incomplete manifest")
-        for name, digest in pins.items():
-            raw = package.read(name)
-            if hashlib.sha256(raw).hexdigest() != digest:
-                raise SystemExit("Checksum mismatch for " + name)
-            if name in ("lambda.zip", "template.yaml"):
-                (Path(folder) / name).write_bytes(raw)
+        try:
+            verify_release(package, folder)
+        except (ValueError, zipfile.BadZipFile) as exc:
+            raise SystemExit(str(exc)) from exc
         print("Release checksums passed.")
         if not args.deploy:
             return

@@ -27,6 +27,15 @@ files = [
 ]
 
 
+def write_entry(archive, name, body, compression=zipfile.ZIP_STORED):
+    """Same input bytes produce the same archive on the same toolchain."""
+    info = zipfile.ZipInfo(str(name).replace("\\", "/"), date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    info.compress_type = compression
+    archive.writestr(info, body)
+
+
 def build(dependencies, destination):
     if not list((dependencies / "cedarpy").glob("*cpython-312-x86_64-linux-gnu.so")):
         raise ValueError("Expected CPython 3.12 x86_64 Linux Cedar dependencies")
@@ -55,9 +64,9 @@ def build(dependencies, destination):
                     or str(name) in files
                 ):
                     raise ValueError("Unexpected dependency: " + str(name))
-                z.write(path, name)
-            for name in files:
-                z.write(root / "src" / name, name)
+                write_entry(z, name.as_posix(), path.read_bytes(), zipfile.ZIP_DEFLATED)
+            for name in sorted(files):
+                write_entry(z, name, (root / "src" / name).read_bytes(), zipfile.ZIP_DEFLATED)
         template = (root / "template.yaml").read_text(encoding="utf8")
         assert template.count("CodeUri: src/") == 2
         parts = {
@@ -70,13 +79,14 @@ def build(dependencies, destination):
             "DEPLOY.md": (root / "docs/DEPLOY.md").read_bytes(),
         }
         with zipfile.ZipFile(destination, "w") as out:
-            for name, body in parts.items():
-                out.writestr(name, body)
-            out.writestr(
+            for name, body in sorted(parts.items()):
+                write_entry(out, name, body)
+            write_entry(
+                out,
                 "SHA256SUMS",
                 "".join(
                     hashlib.sha256(body).hexdigest() + "  " + name + "\n"
-                    for name, body in parts.items()
+                    for name, body in sorted(parts.items())
                 ),
             )
 
