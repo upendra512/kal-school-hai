@@ -354,9 +354,9 @@ ROUTES = frozenset(
 )
 
 
-def handler(event, context):
+def logged_request(event, local=False):
     start = perf_counter()
-    response = guarded(event)
+    response = guarded(event, local=local)
     path = event.get("rawPath")
     # Never log a raw, user-controlled URL, request body, token or query string.
     LOG.info(
@@ -368,3 +368,7 @@ def handler(event, context):
         },
     )
     return response
+
+
+def handler(event, context):
+    return logged_request(event)

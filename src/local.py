@@ -5,10 +5,14 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-from app import guarded
+from app import logged_request
 
 
 class Server(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):
+        # The shared Powertools logger emits only allowlisted routes and statuses.
+        pass
+
     def respond(self):
         host = self.headers.get("Host")
         port = self.server.server_port
@@ -32,7 +36,7 @@ class Server(BaseHTTPRequestHandler):
             "body": body,
             "rawPath": urlsplit(self.path).path,
         }
-        result = guarded(event, local=True)
+        result = logged_request(event, local=True)
         raw = (
             base64.b64decode(result["body"])
             if result["isBase64Encoded"]
