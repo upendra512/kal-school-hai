@@ -12,12 +12,12 @@ Kal School Hai? lets a school check a forwarded holiday message before sharing i
 
 | Reproducible release evidence | Result |
 | --- | --- |
-| Automated regression tests | 177 passed |
-| Independent local AWS integration scenarios | 15 passed |
+| Automated regression tests | 268 passed (no skips) |
+| Independent local AWS integration scenarios | 19 passed |
 | Archived source PDF digests | 30 matched |
-| Warm local household-read benchmark | 1,000 correct responses; p95 9.97 ms |
+| Warm local household-read benchmark | 1,000 correct responses; p95 10.11 ms |
 
-Start with the submitted demo video, [submission write-up](SUBMISSION.md) and [release evidence](docs/RELEASE.md). To reproduce the end-to-end workflow, follow the [local setup](#run-in-a-fresh-checkout) and [hard-case walkthrough](#try-the-hard-case). The demo uses historical orders and simulated staff roles; real-world impact and live cloud operation have not yet been validated.
+Start with the submitted demo video, [submission write-up](SUBMISSION.md) and [final repository verification report](docs/FINAL_CHECKS.md). The original video/artifact baseline and its recorded checksums are preserved in [release evidence](docs/RELEASE.md). To reproduce the end-to-end workflow, follow the [local setup](#run-in-a-fresh-checkout) and [hard-case walkthrough](#try-the-hard-case). The demo uses historical orders and simulated staff roles; real-world impact and live cloud operation have not yet been validated.
 
 ## Try it in a minute
 
@@ -35,7 +35,7 @@ Open the family desk after [starting the app](#run-in-a-fresh-checkout). No sign
 * [System architecture](docs/ARCHITECTURE.md), [full architecture diagram](docs/architecture.svg) and [design decisions](docs/DESIGN_DECISIONS.md)
 * [Open-source and source-document attribution](docs/ATTRIBUTION.md)
 * [Privacy controls](docs/SECURITY.md), [failure drills](docs/FAILURE_MODES.md), [capacity](docs/SCALABILITY.md) and [cost assumptions](docs/COST_ANALYSIS.md)
-* [OCR evaluation](evaluation/README.md), [local benchmark](benchmarks/household.json) and [human study status](docs/USER_VALIDATION.md)
+* [OCR evaluation](evaluation/README.md), [latest local benchmark](benchmarks/household_final.json) and [human study status](docs/USER_VALIDATION.md)
 
 The school desk has an approval queue, a private review history and a bilingual correction preview. To withdraw a published timetable, load the same order, match its exact scope, choose **Withdraw school timetable**, review the source and confirm. The district order remains visible.
 
@@ -115,17 +115,27 @@ python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode tests
 python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode benchmark
 ```
 
-The first command runs a real HTTP-to-Cedar-to-DynamoDB Local workflow, checks 15 scenarios and independently reads the committed record. The second runs the regression suite, including the actual DynamoDB race test. A separate `python -m pytest -q` run without DynamoDB Local skips that single integration test.
+The first command runs a real HTTP-to-Cedar-to-DynamoDB Local workflow, checks 19 scenarios and independently reads the committed record. The second runs the regression suite, including actual DynamoDB conditional-write races, identical retries and bounded history. A separate `python -m pytest -q` run without DynamoDB Local skips the three real-database tests.
 
 For the browser suite:
 
 ```sh
-python -m pip install playwright
+python -m pip install -r requirements-verify.txt
 python -m playwright install chromium
 python tools/local_aws.py --ddb-dir /path/to/dynamodb-local --mode browser
 ```
 
 This checks the served and offline family views, stale staff approvals, automatic corrections, temporary connection loss and recovery, full withdrawal, Hindi and English, scope boundaries and six viewport widths. Download the original Budaun PDF via `python tools/fetch.py` before running it to also exercise exact PDF matching. See [release evidence](docs/RELEASE.md) and the separate [human study protocol](docs/PILOT.md).
+
+### Complete offline release verification
+
+With the previously downloaded source PDFs, Java/DynamoDB Local, Chromium and the pinned verification dependencies installed, run:
+
+```sh
+python tools/check_release.py --ddb-dir /path/to/dynamodb-local
+```
+
+To also build and verify two byte-identical Lambda packages, pass `--deps-dir /path/to/linux-x86_64-python312-deps` in an appropriate Linux environment. See [the final verification report](docs/FINAL_CHECKS.md) for the prerequisites, exact results, source-file check and artifact limitations.
 
 ## Credits and AI assistance
 

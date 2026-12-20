@@ -12,7 +12,7 @@ python tools/local_aws.py --ddb-dir /path/to/dynamodb-local
 
 Open http://127.0.0.1:8787/ and http://127.0.0.1:8787/staff. Open **How it works** on the school desk to inspect the actual Cedar policy and storage mode. The terminal displays structured Powertools review outcomes, HTTP status and timing. Staff roles are simulated, so keep the app on a trusted local computer. Quit and restart before recording or repeating the demo. Never expose the local database or server to the internet.
 
-## Verified on December 20
+## Submitted artifact baseline (December 20)
 
 | Check | Result | Reproduction |
 | --- | --- | --- |
@@ -40,6 +40,10 @@ The standalone HTML needs no server and contains the archival family demo. The o
 
 - `Kal_School_Hai_Final.html`: `d0af832b8eedee1547b0bc215370032a9ff35978d51625f813f48d8e36bea7cb`
 - `Kal_School_Hai_Final_AWS.zip`: `5d4a5846920bf0258ef398416b464d09f5bab68279c43891b26309533609e36e`
+
+## Final repository verification
+
+The original submitted artifacts and their checksums above are unchanged. Additional pre-deadline repository hardening has its own [reproducible verification report](FINAL_CHECKS.md). The current source can rebuild a fresh package; the pinned earlier archive is a separate snapshot.
 
 ## Remaining handoff
 

@@ -22,7 +22,10 @@ Cedar evaluates each publication request on the server. Its policy requires an a
 
 A single consistent read gives siblings the same revision. We tested the demo with simulated staff and a real DynamoDB Local database. A fresh-account-free launcher runs 15 integration scenarios and independently reads the committed record. The AWS SAM template defines a Lambda and API Gateway deployment with Cognito staff access, DynamoDB, private S3 decision snapshots, IAM and CloudWatch. Textract, Bedrock and Polly have SDK contract tests. An optional DynamoDB stream feeds EventBridge Pipes and SQS. We simulated the consumer with duplicate, delayed and malformed messages. Only the newest committed revision can advance its private ledger. The cloud deployment and live model calls remain unverified.
 
-## What we tested
+## What we tested at the submitted demo baseline
+
+The submitted demo and these baseline results are preserved. The repository has a separate [pre-deadline final verification report](docs/FINAL_CHECKS.md) for subsequent hardening and tests.
+
 
 177 automated tests passed with DynamoDB Local, including competing writes, a changed source hash, overlapping orders, scope errors and missing permissions. The browser walkthroughs checked a stale approval, automatic family updates, Hindi and English, offline PDF matching, connection-loss recovery and six viewport widths. The independent local AWS verification passed all 15 scenarios. One warm [local benchmark](docs/PILOT.md) returned 1,000 correct sibling pairs with 9.97 ms p95 response time. A [small OCR test](evaluation/README.md) recovered exact fields on 18 of 24 generated images. Six Hindi samples needed manual entry. All 30 downloaded source PDFs matched their recorded hashes. Human validation is pending. This release is runnable locally without an AWS account; it is not a live cloud deployment. The 32 flagged cells describe one controlled example. They are not an estimate of real-world accuracy or impact.
 

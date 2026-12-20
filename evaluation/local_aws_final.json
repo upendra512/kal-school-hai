@@ -1,0 +1,27 @@
+{
+  "storage": "DynamoDB Local",
+  "policy": "Cedar",
+  "checks": [
+    "fresh archive reads",
+    "32 unsupported claims of 48",
+    "Cedar denies unsupported scope",
+    "Cedar denies non-reviewer",
+    "duplicate JSON approval fields are rejected",
+    "invalid household grade is rejected",
+    "unknown POST endpoint returns 404",
+    "denials do not mutate data",
+    "Cedar permits exact scope",
+    "approval response excludes private audit metadata",
+    "two children share one revision",
+    "identical retry does not advance revision",
+    "stale approval rejected",
+    "competing DynamoDB writes",
+    "stale source pin is rejected",
+    "withdrawal",
+    "withdrawn schedule returns to source clause",
+    "omitted date remains unknown",
+    "independent DynamoDB Local read verifies committed history"
+  ],
+  "passed": 19,
+  "cloud_calls": false
+}
